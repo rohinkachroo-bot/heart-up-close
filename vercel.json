@@ -1,4 +1,5 @@
 {
   "framework": "nextjs",
-  "buildCommand": "node scripts/generate-sitemap.mjs && pnpm exec next build"
+  "buildCommand": "node scripts/generate-sitemap.mjs && pnpm exec next build",
+  "regions": ["lhr1"]
 }

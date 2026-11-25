@@ -7,8 +7,8 @@ import {stageNames} from '../../content/child-context';
 import GuideSelect from './GuideSelect';
 
 export function ContextFields({conditions,choice,onChange,prefix}:{conditions:Article[];choice:LearningChoice;onChange:(c:LearningChoice)=>void;prefix:string}){
- return <><label htmlFor={prefix+'diagnosis'}>Heart condition</label><GuideSelect id={prefix+'diagnosis'} value={choice.diagnosis} onChange={e=>onChange({...choice,diagnosis:e.target.value})}><option value="unknown">Not named yet</option>{conditions.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</GuideSelect>
- <label htmlFor={prefix+'stage'}>Where are you in your journey?</label><GuideSelect id={prefix+'stage'} value={choice.stage} onChange={e=>onChange({...choice,stage:e.target.value as Stage})}>{Object.entries(stageNames).map(([id,label])=><option value={id} key={id}>{label}</option>)}</GuideSelect></>;
+ return <><div className="context-field"><label htmlFor={prefix+'diagnosis'}>Heart condition</label><GuideSelect id={prefix+'diagnosis'} value={choice.diagnosis} onChange={e=>onChange({...choice,diagnosis:e.target.value})}><option value="unknown">Not named yet</option>{conditions.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</GuideSelect></div>
+ <div className="context-field"><label htmlFor={prefix+'stage'}>Where are you in your journey?</label><GuideSelect id={prefix+'stage'} value={choice.stage} onChange={e=>onChange({...choice,stage:e.target.value as Stage})}>{Object.entries(stageNames).map(([id,label])=><option value={id} key={id}>{label}</option>)}</GuideSelect></div></>;
 }
 export function JournalContext({conditions,choice,summary,onSave,onClear}:{conditions:Article[];choice:LearningChoice;summary:string;onSave:(c:LearningChoice)=>void;onClear:()=>void}){
  const [draft,setDraft]=useState<LearningChoice|null>(null);
