@@ -1,0 +1,51 @@
+[
+  {
+    "pair": "Main text",
+    "foreground": "#16394a",
+    "background": "#ffffff",
+    "ratio": 12.22,
+    "normal_AA": true
+  },
+  {
+    "pair": "Muted text",
+    "foreground": "#526a77",
+    "background": "#ffffff",
+    "ratio": 5.7,
+    "normal_AA": true
+  },
+  {
+    "pair": "Links",
+    "foreground": "#235d88",
+    "background": "#ffffff",
+    "ratio": 7.02,
+    "normal_AA": true
+  },
+  {
+    "pair": "Orange emphasis",
+    "foreground": "#b64c24",
+    "background": "#ffffff",
+    "ratio": 5.19,
+    "normal_AA": true
+  },
+  {
+    "pair": "Body on pale blue",
+    "foreground": "#16394a",
+    "background": "#eef5f8",
+    "ratio": 11.09,
+    "normal_AA": true
+  },
+  {
+    "pair": "Tag text",
+    "foreground": "#426272",
+    "background": "#f5f8fa",
+    "ratio": 6.11,
+    "normal_AA": true
+  },
+  {
+    "pair": "Banner",
+    "foreground": "#e4eef2",
+    "background": "#16394a",
+    "ratio": 10.37,
+    "normal_AA": true
+  }
+]

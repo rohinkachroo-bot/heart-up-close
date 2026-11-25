@@ -1,0 +1,74 @@
+[
+  {
+    "page": "Home",
+    "size": "320",
+    "footerPadding": "16px",
+    "headerPadding": "16px",
+    "mainPadding": "16px",
+    "scroll": 305,
+    "width": 305
+  },
+  {
+    "page": "Home",
+    "size": "390",
+    "footerPadding": "16px",
+    "headerPadding": "16px",
+    "mainPadding": "16px",
+    "scroll": 375,
+    "width": 375
+  },
+  {
+    "page": "Home",
+    "size": "768",
+    "footerPadding": "30.7188px",
+    "headerPadding": "30.72px",
+    "mainPadding": "30.72px",
+    "scroll": 753,
+    "width": 753
+  },
+  {
+    "page": "Home",
+    "size": "1200",
+    "footerPadding": "48px",
+    "headerPadding": "48px",
+    "mainPadding": "48px",
+    "scroll": 1185,
+    "width": 1185
+  },
+  {
+    "page": "Conditions",
+    "size": "320",
+    "footerPadding": "16px",
+    "headerPadding": "16px",
+    "mainPadding": "16px",
+    "scroll": 305,
+    "width": 305
+  },
+  {
+    "page": "Conditions",
+    "size": "390",
+    "footerPadding": "16px",
+    "headerPadding": "16px",
+    "mainPadding": "16px",
+    "scroll": 375,
+    "width": 375
+  },
+  {
+    "page": "Conditions",
+    "size": "768",
+    "footerPadding": "30.7188px",
+    "headerPadding": "30.72px",
+    "mainPadding": "30.72px",
+    "scroll": 753,
+    "width": 753
+  },
+  {
+    "page": "Conditions",
+    "size": "1200",
+    "footerPadding": "48px",
+    "headerPadding": "48px",
+    "mainPadding": "48px",
+    "scroll": 1185,
+    "width": 1185
+  }
+]

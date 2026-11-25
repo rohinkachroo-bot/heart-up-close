@@ -1,0 +1,142 @@
+/* One quiet motion language. Layout, colour tokens and content stay in their own styles. */
+:root{
+ --ease-calm:cubic-bezier(.22,1,.36,1);
+ --motion-fast:160ms;
+ --motion-fade:180ms;
+ --motion-control:220ms;
+ --motion-enter:360ms;
+}
+
+@keyframes surface-arrive{from{opacity:.75;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes surface-fade{from{opacity:.65}to{opacity:1}}
+@keyframes notice-arrive{from{opacity:.75;translate:0 6px}to{opacity:1;translate:0 0}}
+
+/* Explicit properties keep focus outlines and content sizing immediate. */
+.button,.calendar-action,.priority-toggle,.suggested-question,
+.blood-story-controls button,.condition-journey-controls button,
+.blood-tabs button,.diagram-switch button,.flow-motion-toggle,
+.feelings-options button,.check-options label,
+.search-trigger,.nav-search-close,.menu-toggle{
+ transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,
+  color var(--motion-fast) ease,box-shadow var(--motion-control) var(--ease-calm),
+  transform var(--motion-control) var(--ease-calm),scale var(--motion-fast) var(--ease-calm);
+}
+.article-card,.explore-card,.journal-card,.home-journal{
+ transition:border-color var(--motion-control) ease,background-color var(--motion-control) ease,
+  box-shadow 280ms var(--ease-calm),transform 280ms var(--ease-calm),scale var(--motion-fast) var(--ease-calm);
+}
+.field input,.directory-search input,.nav-search input,
+.child-condition-selector select,.reviewer-selector select,.reviewer-field textarea,
+.family-tools input:not([type=checkbox]),.family-tools textarea,.family-tools select,
+.journal-companion textarea,.choice-form select{
+ transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease;
+}
+.start-task,.quiet-link,.text-button,.section-ask,.guide-jump a,.journal-companion-link,
+.breadcrumb a,.footer-top a,.nav-search-results>a,.nav-search-results>button,
+.location-suggestions [role=option]{
+ transition:color var(--motion-fast) ease,background-color var(--motion-fast) ease,
+  border-color var(--motion-fast) ease;
+}
+.desktop-nav a{position:relative}
+.desktop-nav a:after{
+ content:'';position:absolute;inset:auto 0 -5px;height:1px;background:currentColor;
+ transform:scaleX(0);transform-origin:left;
+ transition:transform var(--motion-control) var(--ease-calm);
+}
+.desktop-nav a[aria-current=page]:after{transform:scaleX(1)}
+/* The animated line replaces the legacy desktop hover/active text underline. */
+.site-header .desktop-nav a:hover,.site-header .desktop-nav a[aria-current=page]{text-decoration:none}
+
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ :where(main [id^="guide-"],main [id^="section-"],main .section-anchor){scroll-margin-top:1.5rem}
+
+ /* Search and navigation stay operable throughout their short opening motion. */
+ .mobile-nav,.location-suggestions{
+  animation:surface-arrive var(--motion-control) var(--ease-calm);
+ }
+ .global-notice:not(:empty){animation:notice-arrive 240ms var(--ease-calm)}
+ details[open]>:not(summary){animation:surface-fade var(--motion-fade) var(--ease-calm)}
+
+ /* Browsers without intrinsic size transitions keep native disclosures and the fade. */
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  details::details-content{
+   interpolate-size:allow-keywords;
+   block-size:0;
+   overflow:clip;
+   opacity:.65;
+   transition:block-size var(--motion-control) var(--ease-calm),
+    opacity var(--motion-fade) var(--ease-calm),
+    content-visibility var(--motion-control) allow-discrete;
+  }
+  details[open]::details-content{block-size:auto;opacity:1}
+  details[open]>:not(summary){animation:none}
+ }
+ /* Diagram emphasis settles between steps; the existing blood loop is untouched. */
+ .flow-node rect{transition:fill 220ms ease,stroke 220ms ease,stroke-width 220ms ease}
+ .story-progress button:after{transition:background-color 220ms ease,height 220ms var(--ease-calm)}
+ .bookmark-diamond{transition:transform var(--motion-control) var(--ease-calm)}
+ .bookmark-tooltip{transition:opacity var(--motion-fast) ease}
+ .journal-card-arrow,.home-journal-arrow,.explore-arrow{
+  transition:transform var(--motion-control) var(--ease-calm);
+ }
+ .quiet-link>span[aria-hidden=true],.button>span[aria-hidden=true],
+ .calendar-action>span[aria-hidden=true],.nav-search-results>a>span,.nav-search-results>button>span{
+  transition:transform var(--motion-control) var(--ease-calm);
+ }
+ .guide-pictogram,.hospital-guide-photo img{
+  transition:transform 320ms var(--ease-calm);
+ }
+ /* Individual scale composes with reveal translate and never changes layout. */
+ :where(button,a.button,.calendar-action,.explore-card,.home-journal,.support-card,.equipment-card):not(:disabled):not([aria-disabled=true]){
+  transition-property:background-color,border-color,color,box-shadow,transform,scale;
+  transition-duration:var(--motion-fast);
+  transition-timing-function:var(--ease-calm);
+ }
+ :where(button,a.button,.calendar-action,.explore-card,.home-journal,.support-card,.equipment-card):not(:disabled):not([aria-disabled=true]):active{
+  scale:.985;
+ }
+
+}
+
+@media(hover:hover) and (pointer:fine){
+ .desktop-nav a:hover:after,.desktop-nav a:focus-visible:after{transform:scaleX(1)}
+ .button:not(:disabled):not([aria-disabled=true]):hover,.calendar-action:not(:disabled):not([aria-disabled=true]):hover{
+  box-shadow:0 3px 10px #16394a0d;
+ }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .article-card:hover,.explore-card:hover,.journal-card:not(:disabled):not([aria-disabled=true]):hover,.home-journal:hover{
+  transform:translateY(-2px);box-shadow:0 7px 20px #16394a0b;
+ }
+ .button:not(:disabled):not([aria-disabled=true]):hover{transform:translateY(-1px)}
+ .button:not(:disabled):not([aria-disabled=true]):active,.article-card:active,.explore-card:active,.journal-card:active,.home-journal:active{transform:none}
+ .article-card:hover .guide-pictogram{transform:translateY(-2px)}
+ .hospital-guide-photo>a:hover img{transform:scale(1.015)}
+ .quiet-link:hover>span[aria-hidden=true],.button:not(:disabled):not([aria-disabled=true]):hover>span[aria-hidden=true],
+ .nav-search-results>a:hover>span,.nav-search-results>button:hover>span{transform:translateX(2px)}
+ .calendar-action:hover>span[aria-hidden=true],.explore-card:hover .explore-arrow{transform:translate(1px,-1px)}
+ .journal-card:hover .journal-card-arrow,.home-journal:hover .home-journal-arrow{transform:translate(2px,-50%)}
+}
+
+/* Keep feedback legible and tap targets stable on touch devices. */
+@media(prefers-reduced-motion:reduce){
+ .bookmark-icon:focus-visible .bookmark-diamond,.bookmark-icon:hover .bookmark-diamond{transform:none}
+}
+@media print{
+ *,*:before,*:after{animation:none!important;transition:none!important;translate:none!important;scale:none!important;scroll-behavior:auto!important}
+ @supports selector(details::details-content){
+  details::details-content{transition:none!important}
+ }
+ .desktop-nav a:after{display:none}
+}
+
+.check-options label{-webkit-tap-highlight-color:transparent}
+:where(details[data-jump-open])::details-content{transition:none!important}
+@media print{
+ @supports selector(details::details-content){
+  details[open]::details-content{block-size:auto!important;opacity:1!important;overflow:visible!important}
+ }
+}
+
+.calendar-action,.nav-search-close{min-height:44px!important}

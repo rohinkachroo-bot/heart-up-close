@@ -1,0 +1,12 @@
+.glossary-discovery{display:grid;gap:.75rem;margin:1rem 0}
+.glossary-discovery-card{padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;background:#f8fbfc}
+.glossary-discovery-card.glossary-primary-guide{background:var(--pale)}
+.glossary-discovery-card h2{font-size:1.1rem;margin:0 0 .45rem}
+.glossary-discovery-card ul{margin:0;padding-inline-start:1.2rem}
+.glossary-discovery-card li+li{margin-top:.3rem}
+
+.glossary-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;min-width:0}
+.glossary-controls .condition-filter-pills{margin:0}
+.glossary-entry{max-inline-size:72ch}
+.glossary-entry-section{margin-block:1.5rem}
+.glossary-entry-section h2,.glossary-entry>.term-sources h2{font-size:1.2rem;margin:0 0 .5rem}

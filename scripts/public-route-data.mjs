@@ -1,0 +1,10 @@
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import ts from 'typescript';
+const require=createRequire(import.meta.url);
+require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+export const {publicPaths,publicRoutes,publicMetadata,sitemapRoutes,sitemapLastChecked,sitemapXml}=require('../content/public-routes.ts');
+export const {findGlossaryTerm}=require('../content/page-details.ts');
+export const {routeHref}=require('../content/navigation.ts');
+export const {primaryGlossaryGuides,glossaryRelatedGuides}=require('../content/glossary-discovery.ts');
+export const {guideSearchMetadata}=require('../content/guide-search-metadata.ts');

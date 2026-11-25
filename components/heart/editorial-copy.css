@@ -1,0 +1,48 @@
+.editorial-link{
+ color:var(--blue,#235d88);
+ text-decoration:underline;
+ text-decoration-thickness:.07em;
+ text-underline-offset:.16em;
+}
+.editorial-link:hover{text-decoration-thickness:.12em}
+@media print{
+ a.editorial-link{color:inherit;text-decoration:none}
+ a.editorial-link::after{content:none!important}
+}
+
+/* A fixed top-layer card keeps the definition out of the surrounding reading flow. */
+.editorial-glossary-panel{
+ position:fixed;
+ inset:auto;
+ margin:0;
+ box-sizing:border-box;
+ inline-size:min(21rem,calc(100vw - 2rem));
+ padding:1rem;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:var(--paper,#fff);
+ box-shadow:0 8px 24px #17384822;
+ color:var(--ink);
+ font-size:.95rem;
+ line-height:1.5;
+ text-align:start;
+ overflow:auto;
+ overflow-wrap:anywhere;
+ z-index:18;
+}
+.editorial-glossary-panel[hidden]{display:none}
+.editorial-glossary-panel>strong{display:block;padding-inline-end:2.75rem}
+.editorial-glossary-summary{display:block;margin-block:.35rem .65rem}
+.editorial-glossary-panel>button{
+ position:absolute;
+ inset-block-start:.3rem;
+ inset-inline-end:.3rem;
+ inline-size:44px;
+ block-size:44px;
+ border:0;
+ border-radius:8px;
+ background:transparent;
+ color:var(--ink);
+ font-size:1.3rem;
+}
+@media print{.editorial-glossary-panel{display:none!important}}

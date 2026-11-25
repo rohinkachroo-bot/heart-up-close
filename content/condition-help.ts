@@ -1,0 +1,28 @@
+const infantSigns='If your baby starts breathing faster or working harder to breathe at rest, tires or sweats during feeds, has fewer wet nappies or is not gaining weight as expected, contact your cardiac team promptly. Tell them what has changed from usual.';
+const onePump=[
+ 'Your child’s usual oxygen level may be lower than other children’s. Follow the target range and steps in your child’s own plan. Contact your cardiac team promptly if readings fall below their usual range or you notice a new change in colour, breathing or feeding.',
+ 'Between stages of surgery, contact your team promptly about vomiting, diarrhoea, reduced feeds or fewer wet nappies. Babies can become dehydrated quickly. Follow any home monitoring instructions the team has given you.',
+ 'After a Fontan operation, report new swelling of the tummy, legs or around the eyes, or ongoing diarrhoea. One possible cause is protein loss through the gut (protein-losing enteropathy). Your team can check the cause.',
+];
+export const conditionHelp:Record<string,{paragraphs:string[];sources?:{label:string;url:string}[]}>={
+ vsd:{paragraphs:[infantSigns]},
+ asd:{paragraphs:['Many children with an atrial septal defect feel well. If your child develops new breathlessness, tires much sooner than usual or has a new change in feeding or growth, contact your cardiac team for advice. Follow the emergency signs above if your child becomes suddenly unwell.']},
+ pda:{paragraphs:[infantSigns]},
+ avsd:{paragraphs:[infantSigns]},
+ 'pulmonary-stenosis':{paragraphs:['Tell your cardiac team promptly if your child becomes more breathless or tires much sooner during activities that are usually easy for them. For a baby, report any new change in breathing or feeding. Follow the emergency signs above for sudden colour changes, collapse, chest pain or difficulty breathing.']},
+ 'aortic-stenosis':{paragraphs:['Stop the activity if your child becomes dizzy, faints or has chest pain during exertion. Follow the emergency guidance above for these symptoms or a very fast or irregular heartbeat; do not wait to see whether symptoms pass with rest. Tell your cardiac team about the episode before your child returns to exercise.']},
+ coarctation:{paragraphs:[
+  'A newborn with severe coarctation can become very unwell as the arterial duct closes. Signs can include pale, mottled or ashy skin, cold feet or legs, suddenly feeding poorly, breathlessness or fewer wet nappies. Clinicians may find weak or absent leg pulses; do not spend time trying to check a pulse yourself.',
+  'Call 999 if your newborn collapses, becomes floppy, struggles to breathe or suddenly looks very unwell. For other new changes, seek urgent advice using your child’s plan.',
+ ],sources:[{label:'NHS Genomics Education: coarctation of the aorta',url:'https://www.genomicseducation.hee.nhs.uk/genotes/knowledge-hub/coarctation-of-the-aorta/'},{label:'Johns Hopkins Medicine: coarctation signs in children',url:'https://www.hopkinsmedicine.org/health/conditions-and-diseases/coarctation-of-the-aorta-coa-in-children'}]},
+ 'tetralogy-of-fallot':{paragraphs:[
+  'A sudden blue or grey spell, sometimes called a “tet spell” or a hypercyanotic spell, can be an emergency. Call 999 and say your child has Tetralogy of Fallot and may be having a cyanotic spell.',
+  'Try to keep your baby calm. If they are awake and breathing and you can do so safely, bring their knees gently towards their chest while waiting for help. Follow the call handler’s instructions. Tell your cardiac team about the spell even if it settles.',
+ ],sources:[{label:'Oxford University Hospitals: cyanotic spells',url:'https://www.ouh.nhs.uk/media/n5ebko5g/96016spells.pdf'}]},
+ transposition:{paragraphs:['Call 999 for sudden blue or grey colour, struggling to breathe, floppiness or a change in responsiveness. After surgery, follow the discharge contact plan and tell your cardiac team promptly if breathing, feeding or energy is getting worse.']},
+ hlhs:{paragraphs:onePump,sources:[{label:'University Hospitals Bristol: going home after stage one surgery',url:'https://www.uhbristol.nhs.uk/media/2097568/hypoplastic_left_heart_syndrome.pdf'},{label:'Great Ormond Street Hospital: single ventricle home monitoring',url:'https://www.gosh.nhs.uk/conditions-and-treatments/procedures-and-treatments/home-monitoring-programme-single-ventricle-service/'}]},
+ 'single-ventricle':{paragraphs:onePump,sources:[{label:'Great Ormond Street Hospital: single ventricle home monitoring',url:'https://www.gosh.nhs.uk/conditions-and-treatments/procedures-and-treatments/home-monitoring-programme-single-ventricle-service/'},{label:'Children’s Hospital of Philadelphia: protein-losing enteropathy',url:'https://gps.chop.edu/condition/protein-losing-enteropathy-ple'}]},
+ tapvc:{paragraphs:['After surgery, contact your cardiac team promptly if fast breathing or poor feeding returns, or if oxygen readings fall below the range in your child’s plan. Narrowing of the veins from the lungs is one possible cause and needs assessment. Call 999 for emergency signs such as struggling to breathe or turning suddenly blue or grey.'],sources:[{label:'American Heart Association: follow-up after TAPVC repair',url:'https://www.heart.org/en/health-topics/congenital-heart-defects/about-congenital-heart-defects/total-anomalous-pulmonary-venous-connection-tapvc'}]},
+ 'truncus-arteriosus':{paragraphs:[infantSigns]},
+ 'ebsteins-anomaly':{paragraphs:['Call 999 for a very fast or irregular heartbeat, chest pain, fainting, or dizziness as described above. A racing heartbeat that does not settle is especially concerning. Stop the activity if symptoms started during play or exercise and follow any emergency instructions in your child’s own rhythm plan.']},
+};

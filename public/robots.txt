@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /journal
+Disallow: /bookmarks
+Disallow: /pathway
+Disallow: /review
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /journal
+Disallow: /bookmarks
+Disallow: /pathway
+Disallow: /review
+
+Sitemap: https://heartupclose.co.uk/sitemap.xml

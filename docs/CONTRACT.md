@@ -1,0 +1,8 @@
+# Heart Up Close first edition
+Owner integrates application. No nested agents. Working directory /workspace/sites/heart-by-heart.
+Schema: content/schema.ts, all medically substantive sections carry sourceIds; original plain English. checked/accessed dates only actual date fetched (2026-10-09 current). Do not claim clinical review.
+Content agent owns content/conditions.ts (exports conditions: Article[], conditionSources: Source[]), docs/CONDITION-REVIEW.md. Research directly read authoritative sources. 14 requested diagnoses; use slugs vsd, asd, pda, avsd, pulmonary-stenosis, aortic-stenosis, coarctation, tetralogy-of-fallot, transposition, hlhs, single-ventricle, tapvc, truncus-arteriosus, ebsteins-anomaly.
+General content agent owns content/guides.ts (exports guides: Article[], guideSources: Source[], glossary: GlossaryTerm[], support: Support[]), docs/GUIDE-REVIEW.md. Include all requested non-condition topics.
+UI agent owns components/heart/FamilyTools.tsx and components/heart/Children.tsx and components/heart/tools.css only. Interfaces delivered in brief.
+Owner owns all other files. Routes use /?view=article&id=slug etc (no personal notes in URLs). Client-side shell. Clinical article references checked visibly. No accounts, analytics, paid services, chatbots or clinical decision support. Inputs memory default; explicit opt-in local storage, erase control.
+Visual: deep ink/navy #16394a, blue #235d88, orange #b64c24, pale blue #eef5f8, white backgrounds, editorial serif headings + system sans body. Strong focus, >=16px body. CSS utility shared names: button, secondary, panel, field, muted, eyebrow, tag, section-heading. Minimal motion.
