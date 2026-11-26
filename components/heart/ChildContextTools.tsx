@@ -12,9 +12,11 @@ export function ContextFields({conditions,choice,onChange,prefix}:{conditions:Ar
 }
 export function JournalContext({conditions,choice,summary,onSave,onClear}:{conditions:Article[];choice:LearningChoice;summary:string;onSave:(c:LearningChoice)=>void;onClear:()=>void}){
  const [draft,setDraft]=useState<LearningChoice|null>(null);
- return <section aria-label="Your child’s condition and stage">
- {summary?<><strong>Your child’s condition &amp; stage</strong><p>{summary}</p></>:null}
- {draft?<form className="choice-form compact" onSubmit={e=>{e.preventDefault();onSave(draft);setDraft(null);}}><ContextFields conditions={conditions} choice={draft} onChange={setDraft} prefix="journal-"/><div className="button-row"><button type="submit" className="button secondary">Use these selections</button><button type="button" className="text-button" onClick={()=>setDraft(null)}>Cancel</button></div></form>:<div className="button-row"><button type="button" className="text-button" onClick={()=>setDraft(choice)}>{summary?'Change':'Set your child’s condition & stage'}</button>{summary&&<button type="button" className="text-button" onClick={onClear}>Clear</button>}</div>}</section>;
+ return <section className="journal-context-card" aria-label="Your child’s condition and stage">
+  <span className="eyebrow">Your child’s condition &amp; stage</span>
+  {summary?<p className="journal-context-summary">{summary}</p>:!draft&&<p className="journal-context-empty">Optional — tailor guides and urgent signs to your child.</p>}
+  {draft?<form className="choice-form compact journal-context-form" onSubmit={e=>{e.preventDefault();onSave(draft);setDraft(null);}}><ContextFields conditions={conditions} choice={draft} onChange={setDraft} prefix="journal-"/><div className="button-row"><button type="submit" className="button secondary button-sm">Use these selections</button><button type="button" className="text-button" onClick={()=>setDraft(null)}>Cancel</button></div></form>:<div className="button-row journal-context-actions"><button type="button" className="text-button" onClick={()=>setDraft(choice)}>{summary?'Change':'Set your child’s condition & stage'}</button>{summary&&<button type="button" className="text-button" onClick={onClear}>Clear</button>}</div>}
+ </section>;
 }
 export function contextSummary(c:ChildContext|undefined,conditions:Article[]){
  return [conditions.find(a=>a.id===c?.conditionSlug)?.title??(c?.conditionSlug==='unknown'?'Condition not yet known':''),c?.stage&&stageNames[c.stage]].filter(Boolean).join(' · ');
