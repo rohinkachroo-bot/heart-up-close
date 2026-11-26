@@ -37,12 +37,14 @@
  transition:color var(--motion-fast) ease,background-color var(--motion-fast) ease,
   border-color var(--motion-fast) ease;
 }
-.desktop-nav a{position:relative}
+.desktop-nav a{position:relative;transition:color var(--motion-fast) ease}
 .desktop-nav a:after{
- content:'';position:absolute;inset:auto 0 -5px;height:1px;background:currentColor;
- transform:scaleX(0);transform-origin:left;
- transition:transform var(--motion-control) var(--ease-calm);
+ content:'';position:absolute;inset:auto 0 8px;height:2px;border-radius:2px;background:currentColor;
+ transform:scaleX(0);transform-origin:center;
+ transition:transform var(--motion-control) var(--ease-calm),opacity var(--motion-fast) ease;
+ opacity:0;
 }
+.desktop-nav a[aria-current=page]:after,.desktop-nav a:hover:after,.desktop-nav a:focus-visible:after{opacity:1}
 .desktop-nav a[aria-current=page]:after{transform:scaleX(1)}
 /* The animated line replaces the legacy desktop hover/active text underline. */
 .site-header .desktop-nav a:hover,.site-header .desktop-nav a[aria-current=page]{text-decoration:none}
@@ -135,4 +137,4 @@
  }
 }
 
-.calendar-action,.nav-search-close{min-height:44px!important}
+.calendar-action{min-height:44px!important}
