@@ -278,7 +278,7 @@
 .site-shell :is(.family-tools,.journal-detail-actions,.notebook-device-bar) .text-button:not(.button,.section-ask){padding-inline:0}
 .site-shell .quiet-link,.site-shell .card-action{display:inline-flex;align-items:center;gap:.5rem;min-height:var(--control-h-sm);font:600 .9375rem/1.35 var(--sans)}
 .site-shell .card-action{gap:.4rem}
-.site-shell :is(.condition-filter-pills button,.feelings-options button,.guide-header-links .guide-help-link){border-radius:var(--radius-pill);min-height:var(--control-h-sm);padding:.4rem .9rem;font:600 .875rem/1.25 var(--sans)}
+.site-shell :is(.condition-filter-pills button,.feelings-options button,.guide-header-links .guide-help-link){border-radius:var(--radius-pill);min-height:var(--control-h-sm);padding:.38rem .82rem;font:600 .84rem/1.25 var(--sans)}
 .site-shell :is(.guide-header-audience,.diagram-switch,.child-comparison-switch){padding:3px;border-radius:var(--radius-control);background:#eef5f8;border:1px solid var(--line)}
 .site-shell :is(.guide-header-audience,.diagram-switch,.child-comparison-switch) button{border-radius:var(--radius-sm);min-height:32px;font:600 .875rem/1.25 var(--sans)}
 .site-shell :is(input:not([type]),input[type=text],input[type=search],input[type=date],input[type=time],select.guide-select-control){min-height:46px;padding:.6rem .85rem;border:1px solid #92abb8;border-radius:var(--radius-control);font:400 1rem/1.3 var(--sans);background-color:#fff;color:var(--ink);min-width:0;max-width:100%}
@@ -327,9 +327,12 @@
 .site-shell .journal-detail-actions{align-items:baseline}
 .site-shell .appointment-calendar,.site-shell .journal-export-options{background:transparent;border:0;padding:0;max-width:32rem}
 .journal-detail-actions summary{cursor:pointer}
-.site-shell .journal-appointment-card{border:1px solid var(--line);border-radius:var(--radius-card);padding:0;gap:0;overflow:hidden}
-.site-shell .journal-appointment-card .journal-card{border:0;border-radius:0;box-shadow:none}
-.site-shell .journal-appointment-card .journal-print-action{margin:0 var(--card-space) 1rem}
+.site-shell .journal-appointment-card{border:1px solid var(--line);border-radius:var(--radius-card);background:#fff;padding:0;gap:0;overflow:hidden;transition:border-color .15s,background-color .15s,box-shadow .18s,transform .18s}
+.site-shell .journal-appointment-card:hover{border-color:var(--ink);background:var(--pale)}
+.site-shell .journal-appointment-card .journal-card{border:0;border-radius:0;box-shadow:none;background:transparent}
+.site-shell .journal-appointment-card .journal-card:hover{background:transparent;border-color:transparent;transform:none;box-shadow:none}
+.site-shell .journal-appointment-card .journal-print-action{margin:0 var(--card-space) 1rem;background:#fff}
+.site-shell .journal-appointment-card .journal-print-action:hover{background:#f7fbfc}
 .site-shell .journal-appointment-card .journal-card:focus-visible{outline-offset:-4px}
 .site-shell .child-heart-story .child-story-caption p:not(.eyebrow){font-size:1.0625rem;line-height:1.7}
 }

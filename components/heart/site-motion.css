@@ -104,17 +104,18 @@
  }
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .article-card:hover,.journal-card:not(:disabled):not([aria-disabled=true]):hover,.home-journal:hover{
+ .article-card:hover,.journal-appointment-card:hover,.journal-card:not(:disabled):not([aria-disabled=true]):hover,.home-journal:hover{
   transform:translateY(-2px);box-shadow:0 7px 20px #16394a0b;
  }
+ .journal-appointment-card .journal-card:not(:disabled):not([aria-disabled=true]):hover{transform:none;box-shadow:none}
  .button:not(:disabled):not([aria-disabled=true]):hover{transform:translateY(-1px)}
- .button:not(:disabled):not([aria-disabled=true]):active,.article-card:active,.journal-card:active,.home-journal:active{transform:none}
+ .button:not(:disabled):not([aria-disabled=true]):active,.article-card:active,.journal-appointment-card:active,.journal-card:active,.home-journal:active{transform:none}
  .article-card:hover .guide-pictogram{transform:translateY(-2px)}
  .hospital-guide-photo>a:hover img{transform:scale(1.015)}
  .quiet-link:hover>span[aria-hidden=true],.button:not(:disabled):not([aria-disabled=true]):hover>span[aria-hidden=true],
  .nav-search-results>a:hover>span,.nav-search-results>button:hover>span{transform:translateX(2px)}
  .calendar-action:hover>span[aria-hidden=true]{transform:translate(1px,-1px)}
- .journal-card:hover .journal-card-arrow,.home-journal:hover .home-journal-arrow{transform:translate(2px,-50%)}
+ .journal-appointment-card:hover .journal-card-arrow,.journal-card:hover .journal-card-arrow,.home-journal:hover .home-journal-arrow{transform:translate(2px,-50%)}
 }
 
 /* Keep feedback legible and tap targets stable on touch devices. */

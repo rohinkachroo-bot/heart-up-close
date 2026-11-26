@@ -3,6 +3,8 @@
 .page-main{padding-top:1.5rem}
 .page-header.page-heading{display:block;width:100%;max-width:none;margin:0 0 2rem;padding:0 0 clamp(1.1rem,2vw,1.5rem);border:0;border-bottom:1px solid var(--line);background:none;border-radius:0}
 .page-header-context,.page-header-title,.page-header-controls{max-width:840px}
+.page-header-controls{margin-top:1rem}
+.page-header-controls:has(.condition-filter-pills){width:100%;max-width:none}
 .page-header-context{display:flex;justify-content:space-between;align-items:center;gap:.5rem 1rem;margin-bottom:.75rem}
 .page-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;color:var(--muted);font-size:.875rem;line-height:1.4;min-width:0}
 .page-breadcrumb a{color:inherit}
@@ -13,10 +15,9 @@
 .page-header.page-heading .page-header-title h1{max-width:22ch;margin:0 0 .5rem;font-size:clamp(1.77rem,3.35vw,2.65rem);line-height:1.08}
 .page-header.page-heading .page-header-title h1:last-child{margin-bottom:0}
 .page-header .page-header-title p{max-width:60ch;margin:0;color:var(--muted);font-size:1rem;line-height:1.45}
-.page-header-controls{margin-top:1.25rem}
 .header-filter{display:flex;align-items:center;gap:.75rem}
-.header-filter-field{width:100%;max-width:420px;min-width:0}
-.header-filter input{width:100%;min-height:44px;margin:0;padding:.55rem .75rem;border:1px solid #93aab6;border-radius:7px;background:#fff;color:var(--ink)}
+.header-filter-field{width:100%;max-width:360px;min-width:0}
+.header-filter input{width:100%;min-height:42px;margin:0;padding:.5rem .8rem;border:1px solid #b5c8d2;border-radius:9px;background:#fff;color:var(--ink)}
 .header-filter p{flex:none;margin:0;font-size:.875rem;color:var(--muted)}
 .guide-header-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem}
 .guide-header-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 .65rem}
@@ -63,8 +64,8 @@
 
 @media(max-width:720px){.heart-feature-art .orbit-dot{display:none}}
 
-.condition-filter-pills{display:flex;flex-wrap:wrap;gap:.35rem .5rem;margin-top:.65rem}
-.condition-filter-pills button{min-height:44px;padding:.3rem .75rem;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-size:.82rem}
+.condition-filter-pills{display:flex;flex-wrap:wrap;gap:.4rem .45rem;margin-top:.7rem}
+.condition-filter-pills button{min-height:38px;padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-size:.84rem;white-space:nowrap}
 .condition-filter-pills button[aria-pressed=true]{border-color:var(--teal);background:#e8f3f0;font-weight:650}
 @media(hover:hover) and (pointer:fine){.condition-filter-pills button:hover{border-color:var(--teal);background:#f0f7f4}}
 
