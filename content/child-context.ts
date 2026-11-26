@@ -3,6 +3,25 @@ import type {Article,Stage} from './schema';
 import type {LearningChoice} from './rules';
 
 export const stageNames:Record<Stage,string>={pregnancy:'During pregnancy','new-diagnosis':'A new diagnosis',hospital:'In hospital',home:'At home','growing-up':'Growing up'};
+export const conditionShortNames:Record<string,string>={
+ vsd:'VSD',
+ asd:'ASD',
+ pda:'PDA',
+ avsd:'AVSD',
+ 'tetralogy-of-fallot':'ToF',
+ transposition:'TGA',
+ hlhs:'HLHS',
+ tapvc:'TAPVC',
+ coarctation:'Coarctation',
+ 'pulmonary-stenosis':'Pulmonary stenosis',
+ 'aortic-stenosis':'Aortic stenosis',
+ 'single-ventricle':'Single ventricle',
+ 'truncus-arteriosus':'Truncus',
+ 'ebsteins-anomaly':'Ebstein’s',
+};
+export function conditionShortName(id:string,fallback:string):string{
+ return Object.hasOwn(conditionShortNames,id)?conditionShortNames[id]:fallback;
+}
 export type ChildContext={conditionSlug:Article['id']|'unknown'|null;stage:Stage|null;updatedAt?:string};
 export function validContext(value:unknown,articles:Article[]):value is ChildContext{
  if(!value||typeof value!=='object')return false;

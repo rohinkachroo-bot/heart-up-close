@@ -30,7 +30,8 @@ test('cross-tab edits preserve bookmarks, appointments and unrelated question fi
  assert.ok(parseSaved({enabled:true,family:merged,choice:defaultChoice},articles));
 });
 
-import {applyFamilyEdit,setChildContext,clearChildContext,withoutChildContext,saveGuideSlugs,readingChoice,readingQuery} from '../content/child-context.ts';
+import {applyFamilyEdit,setChildContext,clearChildContext,withoutChildContext,saveGuideSlugs,readingChoice,readingQuery,conditionShortNames,conditionShortName} from '../content/child-context.ts';
+import {conditionHelp} from '../content/condition-help.ts';
 import {mergeNotebook} from '../content/merge-notebook.ts';
 import {parseBackup} from '../content/notebook-model.ts';
 
@@ -83,3 +84,28 @@ test('starter questions fill only missing entries and merge across visits and ta
  assert.deepEqual(parseSaved({...saved(),family:after},articles).family.questions.map(q=>q.sourcePage),after.questions.map(q=>q.sourcePage));
  }
 });
+
+test('condition short names cover all 14 conditions concisely and every condition has urgent-help guidance',()=>{
+ const ids=conditions.map(c=>c.id).sort();
+ assert.equal(ids.length,14);
+ assert.deepEqual(Object.keys(conditionShortNames).sort(),ids);
+ assert.deepEqual(Object.keys(conditionHelp).sort(),ids);
+ for(const condition of conditions){
+  const short=conditionShortNames[condition.id];
+  assert.equal(typeof short,'string',condition.id);
+  assert.ok(short.trim().length>0&&short.length<=18,`${condition.id}: "${short}" (${short.length} chars)`);
+  assert.equal(conditionShortName(condition.id,condition.title),short,condition.id);
+  const help=conditionHelp[condition.id];
+  assert.ok(Array.isArray(help?.paragraphs)&&help.paragraphs.length>0,`${condition.id}: missing conditionHelp paragraphs`);
+  assert.ok(help.paragraphs.every(p=>typeof p==='string'&&p.trim().length>20),`${condition.id}: empty conditionHelp copy`);
+  for(const source of help.sources??[]){
+   assert.equal(new URL(source.url).protocol,'https:',`${condition.id}: ${source.url}`);
+   assert.ok(source.label.trim().length>0,condition.id);
+  }
+ }
+ assert.equal(conditionShortName('unknown','Fallback title'),'Fallback title');
+ assert.equal(conditionShortName('','Getting started'),'Getting started');
+ assert.equal(conditionShortName('__proto__','Safe fallback'),'Safe fallback');
+ assert.equal(conditionShortName('toString','Safe fallback'),'Safe fallback');
+});
+
