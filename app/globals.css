@@ -328,11 +328,18 @@
 .journal-back-row{margin-bottom:1rem}
 .site-shell .journal-detail-actions,.site-shell .journal-detail-actions .simple-download{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:0}
 .site-shell .appointment-calendar{margin:0}
-.site-shell .child-shortcuts,.pathway-toolbar,.pathway-tags,.context-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .75rem}
-.site-shell .child-shortcuts{justify-content:space-between;padding:.6rem .85rem;border:1px solid var(--line);border-radius:var(--radius-control)}
-.child-shortcuts>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
-.child-shortcuts details{width:100%;font-size:.875rem}
-.child-shortcuts details .quiet-link{margin-right:.75rem}
+.pathway-toolbar,.pathway-tags,.context-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .85rem}
+.site-shell .child-shortcuts{display:flex;flex-direction:column;gap:0;margin-top:1rem;padding:.95rem 1.05rem;background:#f1f4ee;border:1px solid #d8e1d3;border-radius:var(--radius-card)}
+.child-shortcuts-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem;margin-bottom:.25rem}
+.child-shortcuts-header .eyebrow{margin:0;font-size:.7rem;color:#3d5e4f}
+.child-shortcuts-header .text-button{font-size:.82rem;min-height:32px;padding:.15rem 0}
+.child-shortcuts-summary{margin:0;font-size:.95rem;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.child-shortcuts-links{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem;padding-top:.75rem;border-top:1px solid #dce4d8}
+.child-shortcut-guide,.child-shortcut-help{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.35rem .8rem;border-radius:var(--radius-pill);font-size:.84rem;font-weight:600;line-height:1.25;text-decoration:none;transition:background-color .16s ease,border-color .16s ease}
+.child-shortcut-guide{background:#fff;border:1px solid #c5d5dc;color:var(--ink)}
+.child-shortcut-guide:hover{background:#eef5f8;border-color:var(--teal);text-decoration:none}
+.child-shortcut-help{background:#faeee6;border:1px solid #ebd5c5;color:#793b25}
+.child-shortcut-help:hover{background:#f5e1d3;border-color:#d8b39a;text-decoration:none}
 .pathway-toolbar{justify-content:space-between}
 .site-shell .pathway-context{border:0;margin:0 0 1rem;padding:0}
 .pathway-context small{display:block;margin-top:.5rem;color:var(--muted);font-size:.875rem;line-height:1.5}
