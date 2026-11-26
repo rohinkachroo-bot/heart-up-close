@@ -6,7 +6,7 @@ import {conditionHelp} from '../../content/condition-help';
 export default function UrgentHelp({selected,onSelect,saved=false}:{selected:string;saved?:boolean;onSelect:(condition:string)=>void}){
  const condition=conditions.find(item=>item.id===selected);
  const guidance=condition?conditionHelp[condition.id]:null;
- return <article className="article-page parent-guide help-guide">
+ return <article className="article-page parent-guide help-guide" style={{maxWidth:'52rem',marginInline:0}}>
   <p>If your baby or child is currently in hospital (NICU, PICU or a ward), speak to your bedside nurse or doctor straight away; the advice below is for when you are at home.</p>
   <section className="panel help-emergency" aria-labelledby="emergency-heading">
    <h2 id="emergency-heading">Call 999 in an emergency</h2>
@@ -18,14 +18,17 @@ export default function UrgentHelp({selected,onSelect,saved=false}:{selected:str
    <h2 id="condition-help-heading">Signs to look for with your child’s condition</h2>
    <label htmlFor="help-condition">Choose a heart condition</label>
    <GuideSelect id="help-condition" value={condition?.id??'all'} onChange={event=>onSelect(event.target.value)}>
-    <option value="all">General / all conditions</option>
+    <option value="all">Choose a condition for specific signs</option>
     {conditions.map(item=><option value={item.id} key={item.id}>{item.title}</option>)}
    </GuideSelect>
    {saved&&<p className="muted">Showing signs for your saved condition</p>}
-   <div aria-live="polite">{guidance&&condition&&<div className="panel"><h3>{condition.title}</h3>{guidance.paragraphs.map(text=><p key={text}>{text}</p>)}{guidance.sources&&<ul className="inline-sources">{guidance.sources.map(source=><li key={source.url}><a href={source.url}>{source.label}</a></li>)}</ul>}</div>}</div>
+   <div aria-live="polite">{guidance&&condition&&<div className="panel"><h3>{condition.title}</h3>{guidance.paragraphs.map(text=><p key={text}>{text}</p>)}{guidance.sources&&<ul className="inline-sources">{guidance.sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}<span className="external" aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>}</div>}</div>
   </section>
   <section className="guide-part"><h2>For other concerns</h2><p>Follow the individual care and contact plan from your child’s team, including any instructions about symptoms, their usual oxygen levels and who to call out of hours. If you’re unsure what your child’s plan says, ask their team to go through it with you.</p><p>If you think your child may have symptoms of congenital heart disease—or if your child has a heart condition and you are worried they are becoming unwell—and none of the emergency signs above apply, ask for an urgent GP appointment or contact NHS 111 in England, Scotland or Wales. Call 111 for advice about a child under 5. In Northern Ireland, NHS 111 does not operate for general medical care: contact your GP, your local GP out-of-hours service or your local Phone First service.</p></section>
-  <p><a href="https://www.nhs.uk/conditions/congenital-heart-disease/#when-and-where-to-get-medical-help">NHS: congenital heart disease and when to get medical help</a></p>
-  <p className="muted">Sources checked 24 November 2026. Independent clinical review pending.</p>
+  <div className="section-sources">
+   <p className="eyebrow" style={{marginBottom:'.3rem'}}>Source</p>
+   <ul className="inline-sources"><li><a href="https://www.nhs.uk/conditions/congenital-heart-disease/#when-and-where-to-get-medical-help" target="_blank" rel="noreferrer">NHS: congenital heart disease and when to get medical help<span className="external" aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a></li></ul>
+   <p className="muted" style={{margin:'.6rem 0 0'}}>Sources checked 24 November 2026.</p>
+  </div>
  </article>;
 }

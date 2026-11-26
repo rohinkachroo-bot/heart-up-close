@@ -10,13 +10,13 @@ export default function GlossaryPopover({href,term,summary,children,onFollow}:{
 }){
  const id=useId(),wrapper=useRef<HTMLSpanElement>(null),trigger=useRef<HTMLAnchorElement>(null);
  const panel=useRef<HTMLSpanElement>(null),fullLink=useRef<HTMLAnchorElement>(null);
- const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),suppressFocus=useRef(false);
+ const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const focusEntry=useRef(false),pinned=useRef(false);
  const [open,setOpen]=useState(false);
  const stopTimer=()=>clearTimeout(timer.current);
  const close=(restore=false)=>{
   stopTimer();pinned.current=false;focusEntry.current=false;
-  if(restore){suppressFocus.current=true;trigger.current?.focus({preventScroll:true});suppressFocus.current=false;}
+  if(restore)trigger.current?.focus({preventScroll:true});
   setOpen(false);
  };
  const show=(focus=false)=>{
@@ -83,7 +83,6 @@ export default function GlossaryPopover({href,term,summary,children,onFollow}:{
   if(!pinned.current&&!wrapper.current?.contains(document.activeElement))timer.current=setTimeout(()=>close(),hoverDelay);
  }}>
   <a ref={trigger} className="editorial-link" href={href} aria-haspopup="dialog" aria-expanded={open} aria-controls={id}
-   onFocus={event=>{if(!suppressFocus.current&&event.currentTarget.matches(':focus-visible'))show();}}
    onKeyDown={event=>{if(event.key===' '&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();show(true);}}}
    onClick={event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;event.preventDefault();show(true);}}>{children}</a>
   <span ref={panel} id={id} role="dialog" aria-labelledby={id+'-title'} aria-describedby={id+'-summary'} data-nosnippet="" popover="manual" hidden={!open} className="editorial-glossary-panel"

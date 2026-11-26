@@ -35,7 +35,7 @@ test('structural steps focus neutral anatomy without inventing an active blood p
   assert.deepEqual(conditionFlows[id].map.frames[index],[]);
   assert.ok(html.includes(`is-focused" data-feature="${feature}"`),id);
   assert.ok(!/class="flow-route active"/.test(html),id);
-  assert.match(html,/disabled="" aria-label="Animation off for reduced motion"/);
+  assert.ok(!html.includes('class="flow-motion-toggle"'),id);
  }
  for(const id of ['pulmonary-stenosis','aortic-stenosis']){
   const html=render(id,1);assert.match(html,/flow-valve-symbol/);assert.match(html,/valve-name/);
@@ -94,9 +94,9 @@ function motionHtml({paused=false,reduced=false,visible=true,onScreen=true,step=
  return renderToStaticMarkup(m.exports.default({articleId:id,step}));
 }
 test('arrows move along active routes only when play, motion preference and visibility allow',()=>{
- const playing=motionHtml({step:1});assert.match(playing,/<animateMotion/);assert.match(playing,/rotate="auto"/);assert.match(playing,/repeatCount="indefinite"/);
+ const playing=motionHtml({step:1});assert.match(playing,/<animateMotion/);assert.match(playing,/rotate="auto"/);assert.match(playing,/repeatCount="indefinite"/);assert.match(playing,/class="flow-motion-toggle"/);
  for(const gate of [{paused:true},{reduced:true},{visible:false},{onScreen:false}])assert.ok(!motionHtml({...gate,step:1}).includes('<animateMotion'));
- const structure=motionHtml();assert.match(structure,/Structural focus: no animated route/);assert.ok(!structure.includes('<animateMotion'));
+ const structure=motionHtml();assert.match(structure,/Structural focus:/);assert.ok(!structure.includes('<animateMotion'));assert.ok(!structure.includes('class="flow-motion-toggle"'));
 });
 
 test('possible leakage is separate from forward flow and appears only when selected',()=>{

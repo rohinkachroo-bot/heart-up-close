@@ -25,11 +25,11 @@ export default function LocationField({id,value,onChange}:{id:string;value:strin
   finally{if(!controller.signal.aborted)setBusy(false);}
  };
  return <div className="location-field">
-  <label htmlFor={id}>Hospital, clinic or address (optional)</label>
+  <label htmlFor={id}>Location (optional)</label>
   <input ref={input} id={id} name="visitLocation" type="text" autoComplete="off" maxLength={500} value={value} placeholder="Hospital, clinic or address" onChange={e=>{cancel();onChange(e.target.value);}}/>
-  <button className="button secondary location-find" type="button" aria-disabled={busy} aria-describedby={`${id}-help`} onClick={()=>{if(!busy)void find();}}>Find a place</button>
-  <p id={`${id}-help`} className="location-help">You can enter a location yourself. Find a place sends the text above to Photon, which uses OpenStreetMap data.</p>
-  <p className="location-status" role="status">{status}</p>
+  <button className="button secondary location-find" type="button" disabled={busy} aria-describedby={`${id}-help`} onClick={()=>{if(!busy)void find();}}>Find a place</button>
+  <p id={`${id}-help`} className="location-help">Type a hospital or clinic, or use Find a place to search.</p>
+  {status&&<p className="location-status" role="status">{status}</p>}
   {options.length>0&&<ul className="location-results" aria-label="Place suggestions">{options.map(place=><li key={place}><button type="button" className="button secondary" onClick={()=>{cancel();onChange(place.slice(0,500));input.current?.focus();}}>{place}</button></li>)}</ul>}
  </div>;
 }

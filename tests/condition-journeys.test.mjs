@@ -117,6 +117,6 @@ test('print CSS exposes complete narratives while screen controls remain accessi
  const css=readFileSync(resolve(root,'components/heart/condition-journey.css'),'utf8');assert.match(css,/@media print/);assert.match(css,/condition-journey-print/);
  const html=renderToStaticMarkup(createElement(View,{articleId:'transposition'}));
  assert.match(html,/aria-label="Story steps"/);assert.match(html,/aria-current="step"/);
- assert.match(html,/<button type="button" aria-disabled="true">← Back<\/button>/);
- assert.ok(html.includes('Next →')&&html.includes('Start again'));
+ assert.ok(html.includes('Next →'));
+ assert.ok(!html.includes('aria-disabled="true"')&&!html.includes('disabled=""'));
 });

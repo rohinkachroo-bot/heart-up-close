@@ -1,16 +1,14 @@
 import type {ReactNode} from 'react';
 import './hub-overview.css';
 
-type Hub='start'|'hospital'|'life';
+type Hub='hospital'|'life';
 type Link=(view:string,label:ReactNode,id?:string)=>ReactNode;
 
 const headings:Record<Hub,string>={
- start:'How children’s heart care works in the UK',
  hospital:'What to expect from hospital care',
  life:'Making everyday life work for your family',
 };
-const references:Record<Hub,string[]>={
- start:['g-nhs','g-antenatal'],
+export const hubReferences:Record<Hub,string[]>={
  hospital:['g-cath','g-surgery','g-icu','g-transfer'],
  life:['g-healthy','g-feeding','g-medicines','g-transition'],
 };
@@ -27,20 +25,7 @@ export default function HubOverview({hub,link,sources}:{hub:Hub;link:Link;source
  return <section className="hub-overview" aria-labelledby={titleId}>
   <h2 id={titleId}>{headings[hub]}</h2>
   <div className="hub-overview-copy">
-   {hub==='start'?<>
-    <OverviewTopic title="During pregnancy">
-     <p>The NHS 20-week screening scan checks how your baby’s heart is developing. The scan cannot pick up every heart condition. If the scan suggests a difference, your maternity team may refer you for a more detailed ultrasound called a fetal echocardiogram.</p>
-     <p>The specialist team can explain what they can see, what is still uncertain, and whether it might change where you give birth or what checks your baby needs afterwards.</p>
-    </OverviewTopic>
-    <OverviewTopic title="After birth and closer to home">
-     <p>A heart condition may first be suspected at a newborn check, or later in childhood. A children’s heart specialist may arrange an echocardiogram to look at how the heart is built and how blood moves through it. A specialist paediatric cardiac centre can plan care if your child needs specialist tests or treatment.</p>
-     <p>Some follow-up may be shared with a local hospital, depending on your child’s needs and how services are organised in your area. Ask which team is coordinating care and who to contact between visits.</p>
-    </OverviewTopic>
-    <OverviewTopic title="Before your next appointment">
-     <p>You do not need to remember everything at once. Use the private {link('prepare','Family Journal')} to note the words you heard, save your questions and keep any answers you want to read again. If you turn on device saving, your notes stay in this browser and are not sent to your care team.</p>
-     <p>Start with one or two questions that matter to you: what do we know now, what happens next, and who should we call if we’re worried?</p>
-    </OverviewTopic>
-   </>:hub==='hospital'?<>
+   {hub==='hospital'?<>
     <OverviewTopic title="Tests in outpatients">
      <p>Many tests are done at an appointment, with no overnight stay. An {link('article','ECG','ecg')} records the heart’s electrical signals through stickers on the skin. An {link('article','echocardiogram','echo')} uses ultrasound to show the heart moving and how blood flows.</p>
      <p>If the team needs more detailed pictures, they may arrange an MRI or CT scan. Ask what preparation is needed, especially if sedation or an anaesthetic is planned.</p>
@@ -67,6 +52,6 @@ export default function HubOverview({hub,link,sources}:{hub:Hub;link:Link;source
     </OverviewTopic>
    </>}
   </div>
-  <details className="hub-overview-sources"><summary>Sources for this overview</summary>{sources(references[hub],true)}</details>
+  <details className="hub-overview-sources"><summary>Sources for this overview</summary>{sources(hubReferences[hub],true)}</details>
  </section>;
 }

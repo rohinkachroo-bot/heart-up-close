@@ -1,7 +1,8 @@
-.glossary-discovery{display:grid;gap:.75rem;margin:1rem 0}
-.glossary-discovery-card{padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;background:#f8fbfc}
-.glossary-discovery-card.glossary-primary-guide{background:var(--pale)}
-.glossary-discovery-card h2{font-size:1.1rem;margin:0 0 .45rem}
+.glossary-discovery{margin:1.25rem 0}
+.glossary-discovery-card{padding:.95rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:#f8fbfc}
+.glossary-discovery-card h2{font-size:1.1rem;margin:0 0 .5rem}
+.glossary-primary-link{margin:0 0 .55rem;padding-bottom:.55rem;border-bottom:1px solid var(--line)}
+.glossary-primary-link:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
 .glossary-discovery-card ul{margin:0;padding-inline-start:1.2rem}
 .glossary-discovery-card li+li{margin-top:.3rem}
 

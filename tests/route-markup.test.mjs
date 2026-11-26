@@ -230,7 +230,7 @@ test('Getting started puts both diagnosis guides before a canonical-clean readin
  for(const slug of ['pregnancy-diagnosis','after-birth-diagnosis'])assert.ok(html.indexOf('href="/conditions/'+slug+'"')>=0&&html.indexOf('href="/conditions/'+slug+'"')<builder);
  for(const [,ids] of html.matchAll(/aria-labelledby="([^"]+)"/g))for(const id of ids.split(' '))assert.ok(html.includes('id="'+id+'"'),id);
  assert.doesNotMatch(html,/href=""|href="[^"]*(?:[?&]stage=|audience=parents|\/pathway)/);
- for(const view of ['hospital','life'])assert.match(render({view}),/class="hub-overview"/);
+ for(const view of ['hospital','life'])assert.match(render({view}),/class="directory-group-intro"[\s\S]*class="hub-overview-sources"/);
  assert.match(html,/www\.gov\.uk\/government\/publications\/congenital-heart-disease/);
  assert.match(html,/www\.nhs\.uk\/conditions\/congenital-heart-disease/);
 });
