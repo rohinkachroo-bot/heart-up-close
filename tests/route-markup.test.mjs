@@ -103,7 +103,7 @@ test('conditions show a filter group and Everyday life lists all ten guides once
 test('conditions offer a collapsed written summary and one combined sources drawer in either mode',()=>{
  for(const {id} of conditions){
   const parent=render({view:'article',id,audience:'parents'});
-  assert.match(parent,/<details class="condition-written-summary"><summary>Prefer to read a written summary\?<\/summary>/);
+  assert.match(parent,/<details class="condition-written-summary"><summary>[\s\S]*?Written summary[\s\S]*?<\/summary>/);
   assert.match(parent,/id="section-explanation"/);
   assert.match(parent,/id="section-difference"/);
   assert.doesNotMatch(parent,/Diagram sources and scope/);

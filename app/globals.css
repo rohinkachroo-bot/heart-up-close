@@ -218,8 +218,7 @@
 .child-shared-idea,.flow-map-story{min-width:0;max-width:100%}
 .child-shared-idea,.flow-map-story,.flow-abbreviations{overflow-wrap:anywhere}
 .flow-abbreviations>span{display:inline;max-width:100%;min-width:0}
-.flow-map-explanation{padding-bottom:.25rem}
-.flow-map-explanation:not([open])::details-content{visibility:hidden}
+.flow-map-footer details:not([open])::details-content{visibility:hidden}
 .condition-journey .condition-journey-reset{white-space:nowrap}
 .article-questions li{display:block}
 .guide-question-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
@@ -308,8 +307,6 @@
 .site-shell .guide-header-controls{gap:.65rem}
 .site-shell .editorial-glossary-panel button{border:0;background:transparent;width:32px;height:32px;border-radius:var(--radius-sm)}
 .site-shell .child-basics-link{margin-top:.85rem}
-.site-shell .flow-map-footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1rem}
-.flow-map-footer details[open]{flex-basis:100%}
 .site-shell .tools-feedback:empty{display:none}
 .journal-back-row{margin-bottom:1rem}
 .site-shell .journal-detail-actions,.site-shell .journal-detail-actions .simple-download{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:0}

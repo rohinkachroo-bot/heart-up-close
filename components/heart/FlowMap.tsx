@@ -53,6 +53,40 @@ export default function FlowMap({articleId,step=0,overview=false,children,footer
   {!childFriendly&&<ul className="flow-oxygen-legend" aria-label="Blood oxygen colour key">{Object.entries(oxygenKey).filter(([state])=>oxygenStates.has(state as keyof typeof oxygenKey)).map(([state,key])=><li key={state}><span aria-hidden="true" style={{background:key.colour}}/>{key.label}</li>)}</ul>}
   {keyNodes.length>0&&<div className="flow-abbreviations" aria-label="Diagram labels">{keyNodes.map(n=><span key={n.id}><strong>{childFriendly?n.childLabel??n.label:n.label}</strong> {(!childFriendly||!n.childLabel)&&n.fullLabel}</span>)}</div>}
   {children&&<div className="flow-map-story">{children}</div>}
-  <div className="flow-map-footer"><details className="flow-map-explanation"><summary>{childFriendly?'About this map · for grown-ups':'How to read this map'}</summary><p>Follow the arrows to see connections. This is a map, not the shape or position of a heart. Both sides work together; the story follows one part at a time. A crossing with a white gap is not a connection; a dot marks a junction.{!childFriendly&&' With story controls focused, use left/right arrows, Home or End.'}</p><p>{map.scope}</p><p>Blood is always red in real life. {childFriendly?'The picture shows where blood can go. It does not show how fast it moves or how much oxygen it carries.':'Line widths and animation do not measure flow, pressure, oxygen saturation or severity.'}</p>{map.notes?.map(note=><p key={note}>{note}</p>)}</details>{footer}</div>
+  <div className="flow-map-footer">
+   <details className="flow-map-explanation">
+    <summary>
+     <span className="flow-drawer-title">
+      <svg className="flow-drawer-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>{childFriendly?'About this map · for grown-ups':'How to read this map'}</span>
+      {!childFriendly&&<span className="flow-drawer-hint">Symbols, scope &amp; limits</span>}
+     </span>
+     <svg className="flow-drawer-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7.5 10 12.5 15 7.5"/></svg>
+    </summary>
+    <div className="flow-drawer-body flow-map-explanation-body">
+     <dl className="flow-guide-grid">
+      <div>
+       <dt>Connections, not anatomy</dt>
+       <dd>Follow the arrows to see how chambers and vessels link. This is a map, not the shape or position of a heart; both sides work together while the story follows one part at a time.</dd>
+      </div>
+      <div>
+       <dt>Crossings &amp; junctions</dt>
+       <dd>A crossing with a white gap is not a connection; a coloured dot marks a junction where routes meet.</dd>
+      </div>
+      <div>
+       <dt>Colours &amp; limits</dt>
+       <dd>Blood is always red in real life. {childFriendly?'The picture shows where blood can go. It does not show how fast it moves or how much oxygen it carries.':'Line widths and animation do not measure flow, pressure, oxygen saturation or severity.'}</dd>
+      </div>
+      <div>
+       <dt>Scope</dt>
+       <dd>{map.scope}</dd>
+      </div>
+     </dl>
+     {map.notes&&map.notes.length>0&&<div className="flow-guide-notes">{map.notes.map(note=><p key={note}>{note}</p>)}</div>}
+     {!childFriendly&&<p className="flow-guide-keyboard">Keyboard: with step controls focused, use ← / →, Home or End.</p>}
+    </div>
+   </details>
+   {footer}
+  </div>
  </div>;
 }
