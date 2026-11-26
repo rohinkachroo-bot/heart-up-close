@@ -1,4 +1,4 @@
-.condition-journey{margin:1rem 0;padding:0;border:0;background:transparent;color:var(--ink)}
+.condition-journey{margin:0;padding:0;border:0;background:transparent;color:var(--ink)}
 .condition-journey-layout{display:block;width:100%;min-width:0}
 .condition-journey-caption h3{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.25;margin:.5rem 0}
 .condition-journey-caption p{line-height:1.7}

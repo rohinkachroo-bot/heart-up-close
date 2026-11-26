@@ -11,7 +11,7 @@ const phases=[0,-2.1].map(offset=>(node:SVGElement|null)=>{
 const splitLabel=(label:string)=>{const words=label.split(' ');if(label.length<=6||words.length<2)return [label];let cut=1;for(let i=2;i<words.length;i++)if(Math.abs(words.slice(0,i).join(' ').length-words.slice(i).join(' ').length)<Math.abs(words.slice(0,cut).join(' ').length-words.slice(cut).join(' ').length))cut=i;return [words.slice(0,cut).join(' '),words.slice(cut).join(' ')];};
 function Feature({feature,active}:{feature:FlowFeature;active:boolean}){return <g className={'flow-feature feature-'+(feature.kind??'wall')+(active?' is-focused':'')} data-feature={feature.id}>{feature.rect&&<rect x={feature.rect[0]} y={feature.rect[1]} width={feature.rect[2]} height={feature.rect[3]} rx="22" fill={feature.fill??'none'}/>} {feature.path&&<path d={feature.path} fill={feature.fill??'none'} strokeDasharray={feature.dashed?'6 5':undefined}/>}</g>;}
 
-export default function FlowMap({articleId,step=0,overview=false,children,footer,mapOverride,childFriendly=false,startPaused=false}:{articleId:string;step?:number;overview?:boolean;children?:ReactNode;footer?:ReactNode;mapOverride?:MapData;childFriendly?:boolean;startPaused?:boolean}){
+export default function FlowMap({articleId,step=0,overview=false,children,footer,mapOverride,childFriendly=false,startPaused=false,heading,headerControls,subtitle}:{articleId:string;step?:number;overview?:boolean;children?:ReactNode;footer?:ReactNode;mapOverride?:MapData;childFriendly?:boolean;startPaused?:boolean;heading?:string;headerControls?:ReactNode;subtitle?:string}){
  const map=mapOverride??flowMaps[articleId];
  const [paused,setPaused]=useState(startPaused),[reduced,setReduced]=useState(true),[visible,setVisible]=useState(true),[onScreen,setOnScreen]=useState(true);
  const host=useRef<HTMLDivElement>(null);const uid='flow-'+useId().replaceAll(':','');
@@ -37,8 +37,15 @@ export default function FlowMap({articleId,step=0,overview=false,children,footer
  const viewBox=map.viewBox??[0,0,600,490];
  const routeDescription=routes.map(e=>fullName(e.from)+' to '+fullName(e.to)+' ('+oxygenKey[e.oxygen].label+')').join('; ');
  const structureDescription=[...focused].map(fullName).concat((map.features??[]).filter(f=>features.has(f.id)).map(f=>labelFor(f.label??f.id))).join(', ');
+ const showMotionToggle=!reduced&&routes.length>0;
  return <div ref={host} className={'flow-map '+(childFriendly?'child-flow-map':'')} data-flow-map={articleId} data-flow-step={step} data-motion={moving?'playing':reduced?'reduced':'paused'}>
-  <div className="flow-map-heading"><p>{map.title}</p>{!reduced&&routes.length>0&&<button type="button" className="flow-motion-toggle" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play blood flow':'Pause blood flow'}>{paused?'▶ Play':'Ⅱ Pause'}</button>}</div>
+  <div className={'flow-map-heading'+(heading?' has-title':'')}>
+   <div className="flow-map-heading-top">
+    {heading?<h2 className="flow-map-title">{heading}</h2>:<p>{map.title}</p>}
+    {(headerControls||showMotionToggle)&&<div className="flow-map-heading-controls">{headerControls}{showMotionToggle&&<button type="button" className="flow-motion-toggle" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play blood flow':'Pause blood flow'}>{paused?'▶ Play':'Ⅱ Pause'}</button>}</div>}
+   </div>
+   {subtitle&&<p className="comparison-note">{subtitle}</p>}
+  </div>
   <svg viewBox={viewBox.join(' ')} role="img" aria-labelledby={uid+'-title '+uid+'-desc'}>
    <title id={uid+'-title'}>{map.title}</title><desc id={uid+'-desc'}>{map.scope} {routes.length?'Following: '+routeDescription+'.':'Structural focus: '+structureDescription+'.'} Arrows show direction. This diagram does not measure blood flow, oxygen levels or severity.</desc>
    <defs>{Object.entries(oxygenKey).map(([state,key])=><marker key={state} id={uid+'-'+state} markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L7 4.5 L1 8" fill="none" stroke={key.colour} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></marker>)}<mask id={uid+'-mask'}><rect x={viewBox[0]} y={viewBox[1]} width={viewBox[2]} height={viewBox[3]} fill="white"/>{map.nodes.filter(n=>!n.hidden).map(n=><rect key={n.id} x={n.x-(n.width??120)/2} y={n.y-(n.height??(n.valve?136:64))/2} width={n.width??120} height={n.height??(n.valve?136:64)} rx="16" fill="black"/>)}</mask></defs>

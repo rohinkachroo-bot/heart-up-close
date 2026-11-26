@@ -14,9 +14,16 @@ function Journey({articleId,children}:{articleId:string;children?:ReactNode}){
  const onKey=(event:KeyboardEvent<HTMLDivElement>)=>{if((event.target as HTMLElement).closest('input,textarea,select,summary'))return;if(event.key==='ArrowRight'){event.preventDefault();go(index+1);}else if(event.key==='ArrowLeft'){event.preventDefault();go(index-1);}else if(event.key==='Home'){event.preventDefault();go(0);}else if(event.key==='End'){event.preventDefault();go(steps.length-1);}};
  const usualText=usualCaption(definition,index);
  return <section className="condition-journey" aria-label={definition?'Interactive blood-flow diagram':'The usual blood-flow journey'} data-condition-story={articleId}>
-  {definition&&<><div className="diagram-switch" role="group" aria-label="Compare the same region"><button type="button" aria-pressed={!usual} onClick={()=>{if(usual){setUsual(false);setIndex(0);}}}>With this condition</button><button type="button" aria-pressed={usual} onClick={()=>{if(!usual){setUsual(true);setIndex(0);}}}>Usual route</button></div><p className="comparison-note">The usual view is a comparison, not a treatment result.</p></>}
   <div className="condition-journey-layout">
-   <FlowMap articleId={articleId} step={index} mapOverride={map} footer={children}>
+   <FlowMap
+    articleId={articleId}
+    step={index}
+    mapOverride={map}
+    footer={children}
+    heading="Follow the blood"
+    headerControls={definition?<div className="diagram-switch" role="group" aria-label="Compare the same region"><button type="button" aria-pressed={!usual} onClick={()=>{if(usual){setUsual(false);setIndex(0);}}}>With this condition</button><button type="button" aria-pressed={usual} onClick={()=>{if(!usual){setUsual(true);setIndex(0);}}}>Usual route</button></div>:undefined}
+    subtitle={definition?'The usual view is a comparison, not a treatment result.':undefined}
+   >
     <div className="condition-journey-caption" onKeyDown={onKey}>
      <div className="story-progress" role="group" aria-label="Story steps">{steps.map((s,i)=><button key={s.title} type="button" aria-label={'Step '+(i+1)+': '+(usual?usualStepTitle(articleId,i):s.title)} aria-current={index===i?'step':undefined} className={i<index?'completed':''} onClick={()=>go(i)}/>)}</div>
      <div aria-live="polite" aria-atomic="true"><p className="eyebrow">Step {index+1} of {steps.length}{usual?' · usual route':''}</p><h3>{usual?usualStepTitle(articleId,index):current.title}</h3><p><EditorialCopy text={(usual?usualText:current.text)??current.text} limit={2}/></p></div>
