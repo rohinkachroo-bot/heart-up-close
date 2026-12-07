@@ -11,6 +11,8 @@ const body=[
  '## Congenital heart condition guides\n\n'+conditions.map(article=>link(pageDetails({view:'article',id:article.id,q:''},article))).join('\n'),
 ].join('\n\n')+'\n';
 
+export const dynamic='force-static';
+
 export function GET(){
  return new Response(body,{headers:{'Content-Type':'text/plain; charset=utf-8'}});
 }

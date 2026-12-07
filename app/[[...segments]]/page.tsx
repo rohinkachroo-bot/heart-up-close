@@ -1,29 +1,25 @@
 import {allowPublicIndexing,pageRobots} from '../../content/indexing';
 import type {Metadata} from 'next';
-import {permanentRedirect,notFound} from 'next/navigation';
+import {notFound} from 'next/navigation';
 import Site from '../../components/heart/Site';
 import {conditions} from '../../content/conditions';
 import {guides} from '../../content/guides';
-import {routeFromLocation,routeHref} from '../../content/navigation';
+import {routeFromLocation} from '../../content/navigation';
 import {pageDetails,siteName,siteOrigin} from '../../content/page-details';
+import {publicPaths} from '../../content/public-routes';
 const socialImage=siteOrigin+'/heart-up-close-social.png';
-type Props={params:Promise<{segments?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
-async function resolve({params,searchParams}:Props){
- const [{segments},search]=await Promise.all([params,searchParams]);
+const staticPaths=[...publicPaths,'/journal','/bookmarks','/review','/search'];
+type Props={params:Promise<{segments?:string[]}>};
+export const dynamicParams=false;
+export function generateStaticParams(){
+ return staticPaths.map(path=>({segments:path==='/'?[]:path.slice(1).split('/').map(decodeURIComponent)}));
+}
+async function resolve({params}:Props){
+ const {segments}=await params;
  const pathname='/'+(segments??[]).map(encodeURIComponent).join('/');
- const query=new URLSearchParams();
- for(const key of Object.keys(search)){const value=search[key];if(typeof value==='string')query.set(key,value);}
- if(pathname==='/pathway'||pathname==='/'&&query.get('view')==='pathway'){query.delete('view');permanentRedirect('/start'+(query.size?'?'+query:'')+'#reading-list');}
- const route=routeFromLocation(pathname,query.toString());
+ const route=routeFromLocation(pathname);
  const article=route.view==='article'?[...conditions,...guides].find(item=>item.id===route.id):undefined;
  if(route.view==='not-found'||route.view==='article'&&!article)notFound();
- if((pathname==='/'&&query.has('view'))||(article&&(article.id==='normal-circulation'||/^\/(?:life|hospital|start)\//.test(pathname)))){
-  const segment=segments?.[0];
-  if(article&&segment&&segment!=='conditions'&&segment!==article.category)notFound();
-  const destination=routeHref(route.view,route.id,route.audience)+(route.view==='search'&&route.q?'?'+new URLSearchParams({q:route.q}):'');
-  if(destination==='/not-found')notFound();
-  permanentRedirect(destination);
- }
  return {route,article};
 }
 export async function generateMetadata(props:Props):Promise<Metadata>{
