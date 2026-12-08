@@ -540,4 +540,38 @@
  .site-shell .journal-appointment-card .journal-card{padding:1rem 2.5rem .95rem 1rem}
  .site-shell .journal-appointment-card .journal-card-footer{padding:.6rem 1rem .75rem}
 }
+
+/* Children page kit pictograms (#10-#12) & heart pulse glyph (#13A) */
+.children-area .child-heart-header{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem}
+.children-area .child-heart-header .eyebrow{margin:0 0 .2rem}
+.children-area .child-heart-header h2{margin:0}
+.child-heart-glyph{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;padding:6px;border-radius:11px;background:#fff;border:1px solid #d5e3ea;color:#235d88;flex:none}
+.child-heart-glyph svg{width:100%;height:100%}
+.children-area .equipment-card>header{flex-direction:row;align-items:center;gap:.85rem}
+.child-kit-pictogram{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:6px;border-radius:10px;background:#fff;border:1px solid #d5e3ea;color:#235d88;flex:none}
+.child-kit-pictogram svg{width:100%;height:100%}
+
+/* Balanced 2-column /journal gate layout with calm sage preview card (#14) */
+.journal-gate-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem;align-items:start}
+.journal-gate-main{min-width:0}
+.journal-gate-main .notebook-privacy{margin-top:0}
+.journal-gate-preview{
+ background:#f1f4ee;
+ border:1px solid #d8e1d3;
+ border-radius:var(--radius-card);
+ padding:var(--panel-space);
+ min-width:0;
+}
+.journal-preview-head{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.1rem}
+.journal-preview-head .eyebrow{margin:0 0 .25rem;color:#3d5e4f}
+.journal-preview-head h2{font-size:clamp(1.3rem,1.05rem + .6vw,1.5rem);line-height:1.25;margin:0;color:var(--ink)}
+.journal-preview-pictogram{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;padding:7px;border-radius:10px;background:#e2ebe0;color:#426657;flex:none}
+.journal-preview-pictogram svg{width:100%;height:100%}
+.journal-preview-list{list-style:none;padding:0;margin:0;display:grid;gap:.8rem}
+.journal-preview-list li{position:relative;padding-inline-start:1rem;font-size:.9375rem;line-height:1.55;color:var(--muted)}
+.journal-preview-list li::before{content:'';position:absolute;inset-inline-start:0;inset-block-start:.58em;width:6px;height:6px;border-radius:50%;background:#426657}
+.journal-preview-list strong{color:var(--ink);font-weight:600}
+@media(min-width:860px){
+ .journal-gate-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:2rem 2.5rem}
+}
 }

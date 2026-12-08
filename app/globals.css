@@ -514,6 +514,97 @@ button{cursor:pointer}a{color:var(--blue);text-underline-offset:4px}a:hover{text
  .start-hub-guide,.start-hub-help{background:#fff;border:1px solid #bbb;break-inside:avoid;margin-bottom:1rem}
  .start-hub-emergency{background:#fff;border-color:#bbb;border-inline-start:3px solid #000}
 }
+
+/* Homepage architectural corner arcs & teaser watermarks */
+.parent-start-card{position:relative;overflow:hidden}
+.parent-start-card>*{position:relative;z-index:1}
+.parent-start-card::before,.parent-start-card::after{content:'';position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.parent-start-card::before{width:220px;height:220px;border:1px solid #d1e1e9;inset-inline-end:-76px;inset-block-end:-86px}
+.parent-start-card::after{width:146px;height:146px;border:1px solid #d8e6ed;inset-inline-end:-39px;inset-block-end:-49px}
+.home-main .home-pair>div{border:1px solid transparent}
+.home-main .children-teaser{border-color:#e9ddd2}
+.home-main .notes-teaser{border-color:#dbe4d8}
+.home-main .home-pair>div>:is(.eyebrow,h2,p){position:relative;z-index:1}
+.teaser-watermark{position:absolute;inset-block-start:-.45rem;inset-inline-end:-.45rem;width:clamp(7.25rem,11vw,9.25rem);height:auto;pointer-events:none;z-index:0}
+.home-main .home-pair .eyebrow,.home-main .home-pair h2{padding-inline-end:clamp(4.5rem,7vw,6.25rem)}
+@media(max-width:480px){
+ .teaser-watermark{width:6rem;opacity:.75}
+ .home-main .home-pair .eyebrow,.home-main .home-pair h2{padding-inline-end:3.5rem}
+}
+
+/* Condition physiological-group pictograms, hospital stage tints & start stage pictograms */
+[data-condition-tone="shunt"]{--condition-accent:#235d88;--condition-soft:#eef5f8}
+[data-condition-tone="narrowed"]{--condition-accent:#955133;--condition-soft:#fbf1e9}
+[data-condition-tone="outlet"]{--condition-accent:#71518d;--condition-soft:#f4f1f8}
+[data-condition-tone="complex"]{--condition-accent:#426657;--condition-soft:#f0f5ef}
+.condition-pictogram{color:var(--condition-accent);background:var(--condition-soft)}
+.condition-group-label{display:block;margin:0 0 .35rem;font-size:.78rem;font-weight:600;line-height:1.35;color:var(--condition-accent)}
+.article-card:has(.condition-group-label) h3{margin-top:0}
+
+.site-shell .conditions-helper-card{background:#f3f7f9;border-color:#d4e2e8}
+.site-shell .conditions-helper-card:hover{border-color:#9ab8c7;background:#ebf3f6}
+.conditions-helper-kicker{display:block;margin:0 0 .5rem;font-size:.75rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.conditions-helper-card h3{margin-top:0}
+.conditions-helper-card .card-bottom{border-top-color:#d4e2e8}
+.conditions-helper-card .card-action{color:var(--blue)}
+@media(min-width:721px) and (max-width:980px){
+ .conditions-helper-card{grid-column:1 / -1}
+}
+
+[data-hospital-tone="tests"]{--hospital-accent:#235d88;--hospital-soft:#eef5f8}
+[data-hospital-tone="procedures"]{--hospital-accent:#955133;--hospital-soft:#fbf1e9}
+[data-hospital-tone="stay"]{--hospital-accent:#426657;--hospital-soft:#f0f5ef}
+.hospital-pictogram{color:var(--hospital-accent,var(--blue));background:var(--hospital-soft,var(--pale))}
+
+.start-stage-pictogram.is-pregnancy{background:#efe1d5;color:#955133}
+.start-stage-pictogram.is-after-birth{background:#e2ebe0;color:#426657}
+.start-stage-card .start-stage-pictogram.guide-pictogram{width:52px;height:52px;padding:6px;border-radius:10px}
+.getting-started-cards .start-stage-card .card-top{margin-bottom:.15rem}
+
+/* /heart lower terms 2-column editorial cards */
+.heart-terms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.parent-guide .heart-terms-grid .article-section.heart-term-card{
+ background:#f8fbfc;border:1px solid var(--line);border-radius:var(--radius-card);
+ padding:var(--card-space);margin:0;
+}
+.heart-term-head{display:flex;align-items:center;gap:.85rem;margin-bottom:.85rem}
+.parent-guide .heart-term-head h3{margin:0}
+.heart-term-glyph{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:6px;border-radius:10px;background:var(--pale);color:var(--blue);flex:none}
+.heart-term-glyph svg{width:100%;height:100%}
+.parent-guide .heart-terms-grid .section-text p:last-child{margin-bottom:0}
+@media(max-width:720px){
+ .heart-terms-grid{grid-template-columns:minmax(0,1fr);gap:1rem}
+}
+
+/* /glossary serif letter markers */
+.glossary-term-head{display:flex;align-items:baseline;gap:.6rem}
+.glossary-letter-badge{flex:none;font-family:var(--serif);font-size:1.35rem;line-height:1;color:var(--orange);min-width:1.15ch}
+
+/* Accessible full-card clickability via CSS stretched links */
+.article-card,.heart-feature,.home-pair>div,.glossary-results .glossary-term{position:relative}
+.article-card h3 a::after,
+.heart-feature .button::after,
+.home-pair>div .button::after,
+.glossary-results .glossary-term h2 a::after{content:'';position:absolute;inset:0;z-index:2;border-radius:var(--radius-card)}
+.article-card :is(.guide-save,.device-save-choice,.card-bottom a,.card-bottom button){position:relative;z-index:3}
+.glossary-results .glossary-term .quiet-link{position:relative;z-index:3}
+.article-card:hover h3 a,.glossary-results .glossary-term:hover h2 a{text-decoration:underline}
+.article-card:hover .card-action,.glossary-results .glossary-term:hover .quiet-link{color:var(--ink)}
+.article-card:has(h3 a:focus-visible),.glossary-results .glossary-term:has(h2 a:focus-visible){border-color:var(--teal)}
+.heart-feature:hover{border-color:#9ab8c7}
+.heart-feature:hover .button.secondary{background:#e1edf2;border-color:var(--teal)}
+.home-main .children-teaser:hover{border-color:#cfa98f}
+.home-main .notes-teaser:hover{border-color:#a5bea0}
+.home-main .home-pair>div:hover .button.secondary{background:rgba(255,255,255,.76);border-color:var(--ink)}
+.glossary-results .glossary-term{padding:1.35rem .85rem;margin-inline:-.85rem;border-radius:0;transition:background-color 160ms ease}
+.glossary-results .glossary-term h2 a::after{border-radius:0}
+.glossary-results .glossary-term:hover{background:#f7fafb}
+
+@media print{
+ .teaser-watermark,.parent-start-card::before,.parent-start-card::after{display:none!important}
+ .parent-guide .heart-terms-grid{display:block}
+ .parent-guide .heart-terms-grid .article-section.heart-term-card{background:#fff;border:1px solid #bbb;margin-bottom:1rem;break-inside:avoid}
+}
 }
 
 @layer utilities {
@@ -543,6 +634,9 @@ h1,h2,h3{text-wrap:balance}
  .page-breadcrumb [aria-current="page"]{font-weight:700;color:CanvasText}
  .story-progress button[aria-current="step"]::after{border:2px solid Highlight}
  .flow-oxygen-legend li>span{forced-color-adjust:none}
+ .guide-pictogram,.child-kit-pictogram,.child-heart-glyph,.journal-preview-pictogram,.support-path-icon,.heart-term-glyph{border:1px solid CanvasText}
+ .condition-pictogram svg *,.child-kit-pictogram svg *,.child-heart-glyph svg *,.heart-term-glyph svg *{stroke:CanvasText}
+ .teaser-watermark,.parent-start-card::before,.parent-start-card::after{display:none}
 }
 
 /* Defer off-screen rendering on long directories strictly below the initial fold */

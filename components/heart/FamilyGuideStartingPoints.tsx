@@ -1,6 +1,7 @@
 import RegionalSupport from './RegionalSupport';
 import EditorialCopy from './EditorialCopy';
 import {hubReferences} from './HubOverview';
+import {SupportPathIcon} from './EditorialMotifs';
 import type {ReactNode} from 'react';
 import type {Article,Support} from '../../content/schema';
 import './family-guide-starting-points.css';
@@ -77,7 +78,7 @@ export function FamilySupportPage({support,link}:{support:Support[];link:Link}) 
   <RegionalSupport/>
   <div className="support-paths">{supportPaths.map(path=><section key={path.id} className="support-path" aria-labelledby={'support-'+path.id}>
    <div className="support-path-header">
-    <h2 id={'support-'+path.id} tabIndex={-1}>{path.title}</h2>
+    <div className="support-path-heading"><SupportPathIcon id={path.id}/><h2 id={'support-'+path.id} tabIndex={-1}>{path.title}</h2></div>
     <p>{path.start}</p>
     {path.guides.length>0&&<ul className="support-guide-links">{path.guides.map(([label,id])=><li key={id}>{link('article',<>{label} <span aria-hidden="true">→</span></>,id,'quiet-link')}</li>)}</ul>}
    </div>
