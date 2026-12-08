@@ -1,3 +1,4 @@
+@layer components {
 .glossary-discovery{margin:1.25rem 0}
 .glossary-discovery-card{padding:.95rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:#f8fbfc}
 .glossary-discovery-card h2{font-size:1.1rem;margin:0 0 .5rem}
@@ -11,3 +12,4 @@
 .glossary-entry{max-inline-size:72ch}
 .glossary-entry-section{margin-block:1.5rem}
 .glossary-entry-section h2,.glossary-entry>.term-sources h2{font-size:1.2rem;margin:0 0 .5rem}
+}

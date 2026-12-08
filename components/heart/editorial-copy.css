@@ -1,3 +1,4 @@
+@layer components {
 .editorial-link{
  color:var(--blue,#235d88);
  text-decoration:underline;
@@ -45,4 +46,47 @@
  color:var(--ink);
  font-size:1.3rem;
 }
+
+@supports (position-area:block-end) and (anchor-name:--a){
+ .editorial-link[data-glossary-anchor="open"]{
+  anchor-name:--glossary-anchor;
+ }
+ .editorial-glossary-panel:popover-open{
+  position-anchor:--glossary-anchor;
+  position-area:block-end span-inline-end;
+  position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;
+  margin-block:6px;
+  max-block-size:min(24rem,calc(100dvh - 5rem));
+ }
+}
+
+@supports selector(:popover-open){
+ @media(prefers-reduced-motion:no-preference){
+  .editorial-glossary-panel{
+   opacity:0;
+   transform:translateY(4px);
+   transition:
+    opacity 160ms var(--ease-calm,ease),
+    transform 180ms var(--ease-calm,ease),
+    overlay 160ms,
+    display 160ms;
+   transition-behavior:allow-discrete;
+  }
+  .editorial-glossary-panel:popover-open{
+   opacity:1;
+   transform:translateY(0);
+  }
+  @starting-style{
+   .editorial-glossary-panel:popover-open{
+    opacity:0;
+    transform:translateY(4px);
+   }
+  }
+ }
+}
+
+@media(forced-colors:active){
+ .editorial-glossary-panel{border:2px solid CanvasText}
+}
 @media print{.editorial-glossary-panel{display:none!important}}
+}

@@ -1,3 +1,4 @@
+@layer components {
 .condition-journey{margin:0;padding:0;border:0;background:transparent;color:var(--ink)}
 .condition-journey-layout{display:block;width:100%;min-width:0}
 .condition-journey-caption h3{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.25;margin:.5rem 0}
@@ -28,3 +29,4 @@
 .condition-at-a-glance li+li{margin-top:.35rem}
 .condition-at-a-glance p{margin:.7rem 0 0;color:var(--muted);font-size:.9rem}
 @media print{.condition-at-a-glance{break-inside:avoid}}
+}

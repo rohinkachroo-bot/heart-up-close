@@ -4,6 +4,22 @@ import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const staticPaths = new Set(publicPaths);
+const securityHeaders: readonly [string, string][] = [
+  ['Strict-Transport-Security', 'max-age=31536000; includeSubDomains'],
+  ['X-Content-Type-Options', 'nosniff'],
+  ['X-Frame-Options', 'SAMEORIGIN'],
+  ['Referrer-Policy', 'strict-origin-when-cross-origin'],
+  ['Permissions-Policy', 'camera=(), geolocation=(), microphone=()'],
+  ['Cross-Origin-Opener-Policy', 'same-origin-allow-popups'],
+  ['Cross-Origin-Resource-Policy', 'same-origin'],
+  ['Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"],
+];
+function withSecurityHeaders(headers: Headers){
+  for(const [name, value] of securityHeaders){
+    if(!headers.has(name)) headers.set(name, value);
+  }
+  return headers;
+}
 export default {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     const url = new URL(request.url);
@@ -17,7 +33,7 @@ export default {
         const assetUrl = new URL('/__public-pages/' + encodeURIComponent(url.pathname).replaceAll('%','_') + '.html', url);
         const response = await assets.fetch(new Request(assetUrl, {method: request.method}));
         if (response.ok) {
-          const headers = new Headers(response.headers);
+          const headers = withSecurityHeaders(new Headers(response.headers));
           headers.set('Content-Type', 'text/html; charset=utf-8');
           headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
           headers.set('Vary', 'RSC, Next-Router-State-Tree');
@@ -45,6 +61,9 @@ export default {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const response = await runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    if (response.status >= 300 && response.status < 400) return response;
+    const headers = withSecurityHeaders(new Headers(response.headers));
+    return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
   },
 };

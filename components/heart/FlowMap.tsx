@@ -58,7 +58,7 @@ export default function FlowMap({articleId,step=0,overview=false,children,footer
    <g mask={'url(#'+uid+'-mask)'}>{moving&&routes.map(e=><g key={step+'-'+e.id} aria-hidden="true">{[0,1].map(i=><g key={i} className="flow-travelling-arrow" opacity="0"><path d="M-5 -5 L2 0 L-5 5" fill="none" stroke={oxygenKey[e.oxygen].colour} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/><animateMotion path={e.path} rotate="auto" dur="4.2s" begin="indefinite" ref={phases[i]} repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.88;1" dur="4.2s" begin="indefinite" ref={phases[i]} repeatCount="indefinite"/></g>)}</g>)}</g>
   </svg>
   {!childFriendly&&<ul className="flow-oxygen-legend" aria-label="Blood oxygen colour key">{Object.entries(oxygenKey).filter(([state])=>oxygenStates.has(state as keyof typeof oxygenKey)).map(([state,key])=><li key={state}><span aria-hidden="true" style={{background:key.colour}}/>{key.label}</li>)}</ul>}
-  {keyNodes.length>0&&<div className="flow-abbreviations" aria-label="Diagram labels">{keyNodes.map(n=><span key={n.id}><strong>{childFriendly?n.childLabel??n.label:n.label}</strong> {(!childFriendly||!n.childLabel)&&n.fullLabel}</span>)}</div>}
+  {keyNodes.length>0&&<ul className="flow-abbreviations" aria-label="Diagram labels">{keyNodes.map(n=><li key={n.id}><strong>{childFriendly?n.childLabel??n.label:n.label}</strong> {(!childFriendly||!n.childLabel)&&n.fullLabel}</li>)}</ul>}
   {children&&<div className="flow-map-story">{children}</div>}
   <div className="flow-map-footer">
    <details className="flow-map-explanation">

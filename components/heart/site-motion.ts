@@ -94,8 +94,11 @@ export function startSiteMotion(root:HTMLElement):()=>void {
   }
   if(surfaceChanged){
    cancelAll();releasePending();
-   const surface=root.matches('.home-main')?root.querySelector('.home-hero'):root.querySelector('.guide-header-body')??root;
-   if(surface)play(surface);
+   const hasNativeTransitions=typeof (document as Document&{startViewTransition?:unknown}).startViewTransition==='function';
+   if(!hasNativeTransitions){
+    const surface=root.matches('.home-main')?root.querySelector('.home-hero'):root.querySelector('.guide-header-body')??root;
+    if(surface)play(surface);
+   }
   }else for(const target of changed)play(target);
   if(added||surfaceChanged)schedule();
  }):null;

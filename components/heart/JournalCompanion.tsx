@@ -28,8 +28,8 @@ export default function JournalCompanion({
    <span>{prepared} {prepared===1?'question':'questions'} prepared</span>
   </div>}
   {fromGuide.length>0&&<div className="journal-companion-selection"><h3>Questions from this guide</h3><ul>{fromGuide.slice(-3).reverse().map(q=><li key={q.id}>{q.text}</li>)}</ul>{fromGuide.length>3&&<p>See all {fromGuide.length} in your Journal.</p>}</div>}
-  <form className="journal-companion-form" onSubmit={event=>{event.preventDefault();if(!hasDraft)return;if(onQuestion(draft,next?.id??''))setDraft('');}}>
-   <label htmlFor="journal-quick-question">A question to remember</label>
+  <form className="journal-companion-form" aria-labelledby="journal-quick-question-label" onSubmit={event=>{event.preventDefault();if(!hasDraft)return;if(onQuestion(draft,next?.id??''))setDraft('');}}>
+   <label id="journal-quick-question-label" htmlFor="journal-quick-question">A question to remember</label>
    <textarea id="journal-quick-question" rows={2} maxLength={3000} required value={draft} onChange={event=>setDraft(event.target.value)} placeholder="What would you like to ask?"/>
    {(hasDraft||next)&&<p className="journal-companion-destination">{next?<>Adds to <strong>{next.label}</strong>.</>:visitOnly?'Kept for this visit.':'Saved to your Journal.'}</p>}
    {hasDraft&&<button type="submit" className="button">Add question</button>}

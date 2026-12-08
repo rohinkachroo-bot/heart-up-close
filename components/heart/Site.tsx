@@ -3,9 +3,11 @@
 'use client';
 import {ChildPicker,ContextFields,JournalContext,contextSummary} from './ChildContextTools';
 import {applyFamilyEdit,clearChildContext,conditionShortName,readingChoice,readingQuery,saveGuideSlugs,setChildContext,stageNames,withoutChildContext} from '../../content/child-context';
-import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
+import {Fragment, Suspense, lazy, useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
+import {flushSync} from 'react-dom';
 import {makeId} from '../../content/notebook-model';
 import {startSiteMotion} from './site-motion';
+import ConfirmDialog,{type ConfirmRequest} from './ConfirmDialog';
 import {uniqueSourceIds} from '../../content/source-index';
 import {sourcesById,sourceRecords} from '../../content/source-register';
 import {conditions} from '../../content/conditions';
@@ -14,10 +16,11 @@ import {guides, glossary, support} from '../../content/guides';
 import {buildPathway, searchArticles, defaultChoice, type LearningChoice} from '../../content/rules';
 import type {Article, Source} from '../../content/schema';
 import {appointmentQuestions,appointmentJournal} from '../../content/notebook-model';
-import FamilyTools, {initialFamilyState, type FamilyState} from './FamilyTools';
+import {initialFamilyState, type FamilyState} from '../../content/learning-state';
 import Children from './Children';
 import NavSearch from './NavSearch';
 import UrgentHelp from './UrgentHelp';
+const FamilyTools=lazy(()=>import('./FamilyTools'));
 import {glossaryId,searchGlossary} from '../../content/guide-search';
 import {pageRobots} from '../../content/indexing';
 import GlossaryDiscovery from './GlossaryDiscovery';
@@ -84,6 +87,7 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
  const [notice,setNotice]=useState(''),[unreadableSave,setUnreadableSave]=useState(''),[saveError,setSaveError]=useState('');
  const [learning,setLearning]=useState<LearningState>({...initialLearningState,completed:[],reviewerComments:[]});
  const [saveIntent,setSaveIntent]=useState<SaveIntent|null>(null),[choiceError,setChoiceError]=useState('');
+ const [confirmRequest,setConfirmRequest]=useState<ConfirmRequest|null>(null);
  const intentFocus=useRef<HTMLElement|null>(null);
  const [journalNotice,setJournalNotice]=useState('');
  const activeQuestions=family.questions;
@@ -118,10 +122,31 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
  const readOffsets=()=>{try{return JSON.parse(localStorage.getItem(READING_STORAGE)??'{}') as Record<string,number>;}catch{return {};}};
  const clearOffsets=()=>{offsets.current={};try{localStorage.removeItem(READING_STORAGE);}catch{}};
  useEffect(()=>{
-  const record=()=>{const key=currentScrollKey.current;if(!scrollEnabled.current||!key)return;const y=window.scrollY;offsets.current[key]=y;if(snapshot.current.saving){try{localStorage.setItem(READING_STORAGE,JSON.stringify({...readOffsets(),[key]:y}));}catch{}}};
-  recordReading.current=record;
-  window.addEventListener('scroll',record,{passive:true});window.addEventListener('pagehide',record);
-  return()=>{window.removeEventListener('scroll',record);window.removeEventListener('pagehide',record);};
+  let persistTimer:ReturnType<typeof setTimeout>|undefined;
+  const flush=()=>{
+   if(persistTimer!==undefined){clearTimeout(persistTimer);persistTimer=undefined;}
+   const key=currentScrollKey.current;if(!scrollEnabled.current||!key)return;
+   const y=window.scrollY;offsets.current[key]=y;
+   if(snapshot.current.saving){try{localStorage.setItem(READING_STORAGE,JSON.stringify({...readOffsets(),[key]:y}));}catch{}}
+  };
+  const onScroll=()=>{
+   const key=currentScrollKey.current;if(!scrollEnabled.current||!key)return;
+   offsets.current[key]=window.scrollY;
+   if(snapshot.current.saving){
+    if(persistTimer!==undefined)clearTimeout(persistTimer);
+    persistTimer=setTimeout(flush,300);
+   }
+  };
+  recordReading.current=flush;
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('scrollend',flush,{passive:true});
+  window.addEventListener('pagehide',flush);
+  return()=>{
+   if(persistTimer!==undefined)clearTimeout(persistTimer);
+   window.removeEventListener('scroll',onScroll);
+   window.removeEventListener('scrollend',flush);
+   window.removeEventListener('pagehide',flush);
+  };
  },[]);
  const mainRef=useRef<HTMLElement>(null), firstRoute=useRef(true), pendingContinuation=useRef<{articleId:string;sectionId:string}|null>(null);
  useEffect(()=>{
@@ -203,17 +228,35 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
  // Motion decorates rendered content without gating reading or interactions.
  useEffect(()=>{if(mainRef.current)return startSiteMotion(mainRef.current);},[]);
  const navigate=(view:string,id?:string,q?:string,audience?:SiteRoute['audience'],fragment?:string,pathwayQuery?:string)=>{if(view==='pathway'){view='start';fragment='reading-list';}recordReading.current();if(view==='search'){setSearchOpen(true);setMenu(false);return;}setSearchOpen(false);setJournalNotice('');setSaveIntent(null);if(view==='children'&&route.view==='article'&&conditions.some(a=>a.id===route.id))setChoice(c=>({...c,diagnosis:route.id}));if(view!=='conditions')setConditionFilter(0);if(view==='article'&&id==='normal-circulation'){view='heart';id=undefined;}
-  const url=href(view,id,audience)+(pathwayQuery?'?'+pathwayQuery:'')+(fragment?'#'+fragment:'');window.history.pushState(routeHistoryState(view,q),'',url);setRoute({view,id:id||'',q:q||'',...(pathwayQuery?{pathwayQuery}:{}),...(audience?{audience}:{})});setSearch(q||'');if(view==='glossary')setGlossarySearch(null);setMenu(false);};
+  const url=href(view,id,audience)+(pathwayQuery?'?'+pathwayQuery:'')+(fragment?'#'+fragment:'');
+  const nextRoute:SiteRoute={view,id:id||'',q:q||'',...(pathwayQuery?{pathwayQuery}:{}),...(audience?{audience}:{})};
+  const commitRoute=()=>{window.history.pushState(routeHistoryState(view,q),'',url);setRoute(nextRoute);setSearch(q||'');if(view==='glossary')setGlossarySearch(null);setMenu(false);};
+  const routeChanged=view!==route.view||(id||'')!==route.id||audience!==route.audience;
+  const prefersReduced=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const startTransition=typeof document!=='undefined'?(document as Document&{startViewTransition?:(cb:()=>void)=>unknown}).startViewTransition:undefined;
+  if(routeChanged&&!prefersReduced&&typeof startTransition==='function'){
+   try{startTransition.call(document,()=>{flushSync(commitRoute);});}
+   catch{commitRoute();}
+  }else{commitRoute();}};
  const link=(view:string,children:ReactNode,id?:string,className?:string,audience?:SiteRoute['audience'],fragment?:string,pathwayQuery?:string)=><a aria-label={className==='notebook-link'?'Open your family Journal':undefined} href={(view==='pathway'?'/start':href(view,id,audience))+(pathwayQuery?'?'+pathwayQuery:'')+(view==='pathway'?'#reading-list':fragment?'#'+fragment:'')} className={className} aria-current={route.view===view&&(route.id===(id??'')||!id&&view!=='glossary')?'page':undefined} onClick={(e:MouseEvent<HTMLAnchorElement>)=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();navigate(view,id,undefined,audience,fragment,pathwayQuery);}}}>{children}</a>;
  const requestSaving=(intent:SaveIntent)=>{
   intentFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
   setChoiceError('');setSaveIntent(intent);
  };
  const closeChoice=()=>{setSaveIntent(null);requestAnimationFrame(()=>intentFocus.current?.focus({preventScroll:true}));};
- const enableSaving=(next:FamilyState)=>{
-  if(unreadableSave&&!window.confirm('Download your previous saved copy first. Replace that saved copy with this Journal?'))return false;
-  try{write({family:next,choice,learning});setUnreadableSave('');return true;}
-  catch{return false;}
+ const enableSaving=(next:FamilyState,onComplete?:(ok:boolean)=>void):boolean|'pending'=>{
+  const writeNow=()=>{try{write({family:next,choice,learning});setUnreadableSave('');return true;}catch{return false;}};
+  if(!unreadableSave)return writeNow();
+  setConfirmRequest({
+   title:'Replace previous saved Journal?',
+   message:'Download your previous saved copy first if you want to keep it. Replacing it will overwrite the unreadable saved copy in this browser.',
+   cancelLabel:'Keep previous saved copy',
+   confirmLabel:'Replace saved copy',
+   danger:true,
+   onConfirm:()=>{onComplete?.(writeNow());},
+   onCancel:()=>{onComplete?.(false);},
+  });
+  return 'pending';
  };
  const nextWithIntent=(intent:SaveIntent)=>{
   if(intent.key==='starters')return addStarterQuestions(family);
@@ -223,15 +266,25 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
   return family;
  };
  const prompt=(key:string)=>saveIntent?.key===key&&<DeviceSaveChoice key={key} error={choiceError} onCancel={closeChoice} onChoose={persistChoice=>{
-  const next=nextWithIntent(saveIntent);
-  if(persistChoice&&!enableSaving(next)){setChoiceError('Device saving could not be turned on. Your selection is still here; you can keep it for this visit.');return;}
-  if(!persistChoice){setVisitOnlyApproved(true);changeFamily(next);}
-  closeChoice();
-  if(saveIntent.key==='starters'){setNotice(persistChoice?'3 starter questions added to your Journal.':'3 starter questions added for this visit only.');return;}
-  if(saveIntent.slugs){setNotice(`${persistChoice?'Saved':'Kept'} ${new Set(saveIntent.slugs).size} guides ${persistChoice?'to':'in'} your Journal${persistChoice?'.':' for this visit only.'}`);return;}
-  const item=saveIntent.question?'Question':'Guide';
-  const message=persistChoice?`${item} saved on this device.`:`${item} kept for this visit only. It will be lost if you refresh or close this page.`;
-  if(saveIntent.question){setJournalNotice(message);setNotice(message);}else setNotice(message);
+  const intent=saveIntent;
+  const next=nextWithIntent(intent);
+  const finish=(ok:boolean)=>{
+   if(persistChoice&&!ok){setChoiceError('Device saving could not be turned on. Your selection is still here; you can keep it for this visit.');return;}
+   if(!persistChoice){setVisitOnlyApproved(true);changeFamily(next);}
+   closeChoice();
+   if(intent.key==='starters'){setNotice(persistChoice?'3 starter questions added to your Journal.':'3 starter questions added for this visit only.');return;}
+   if(intent.slugs){setNotice(`${persistChoice?'Saved':'Kept'} ${new Set(intent.slugs).size} guides ${persistChoice?'to':'in'} your Journal${persistChoice?'.':' for this visit only.'}`);return;}
+   const item=intent.question?'Question':'Guide';
+   const message=persistChoice?`${item} saved on this device.`:`${item} kept for this visit only. It will be lost if you refresh or close this page.`;
+   if(intent.question){setJournalNotice(message);setNotice(message);}else setNotice(message);
+  };
+  if(persistChoice){
+   const result=enableSaving(next,finish);
+   if(result==='pending')return;
+   finish(result);
+   return;
+  }
+  finish(true);
  }} />;
  const saveQuestion=(question:FamilyState['questions'][number],appointmentId='',key='journal-question')=>{
   if(!loaded||!question.text.trim())return false;
@@ -280,11 +333,40 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
  };
  const savingChange=(enabled:boolean)=>{
   if(enabled){
-   if(enableSaving(family))setNotice('Device saving is on. Your Journal stays in this browser.');
-   else setNotice('Device saving could not be turned on. Your Journal has not been replaced.');
-   }else{if(!window.confirm('Turn off device saving? This removes the saved Journal copy from this browser. Download a JSON backup first if you want to keep a copy.'))return;try{localStorage.removeItem(STORAGE);clearOffsets();snapshot.current.saving=false;setSaving(false);setFamily(f=>withoutChildContext(f));setChoice({...defaultChoice});setNotice('Device saving is off. Your Journal is kept for this visit only.');}catch{setNotice('The saved copy could not be removed. Device saving is still on. Clear this website’s data in your browser settings.');}}
+   const report=(ok:boolean)=>{
+    if(ok)setNotice('Device saving is on. Your Journal stays in this browser.');
+    else setNotice('Device saving could not be turned on. Your Journal has not been replaced.');
+   };
+   const result=enableSaving(family,report);
+   if(result!=='pending')report(result);
+  }else{
+   setConfirmRequest({
+    title:'Turn off device saving?',
+    message:'This removes the saved Journal copy from this browser. Download a JSON backup first if you want to keep a copy.',
+    cancelLabel:'Keep device saving on',
+    confirmLabel:'Turn off saving',
+    danger:true,
+    onConfirm:()=>{
+     try{localStorage.removeItem(STORAGE);clearOffsets();snapshot.current.saving=false;setSaving(false);setFamily(f=>withoutChildContext(f));setChoice({...defaultChoice});setNotice('Device saving is off. Your Journal is kept for this visit only.');}
+     catch{setNotice('The saved copy could not be removed. Device saving is still on. Clear this website’s data in your browser settings.');}
+    },
+   });
+  }
  };
- const reset=()=>{if(!window.confirm('Erase your questions, notes, bookmarks, reading progress and choices, including saved information on this device?'))return;snapshot.current.saving=false;clearOffsets();setFamily({...initialFamilyState,questions:[],bookmarks:[]});setSaveIntent(null);setJournalNotice('');setChoice({...defaultChoice});setSaving(false);setVisitOnlyApproved(false);setSearch('');setGlossarySearch(null);setClinicLetterOnly(false);setDirectoryQueries({});setLearning({...initialLearningState,completed:[],reviewerComments:[]});setRoute(r=>({...r,q:''}));setResetGeneration(n=>n+1);window.history.replaceState(routeHistoryState(route.view),'',href(route.view,route.id||undefined,route.audience)+window.location.hash);try{localStorage.removeItem(STORAGE);setNotice('Your Journal and learning choices have been reset. Device saving is off.');}catch{setNotice('Current information was reset. Saved information could not be erased; remove this site’s data in your browser settings.');}};
+ const reset=()=>{
+  setConfirmRequest({
+   title:'Reset all Journal data?',
+   message:'This permanently erases your questions, notes, bookmarks, reading progress and choices, including saved information on this device.',
+   cancelLabel:'Keep my Journal',
+   confirmLabel:'Erase all data',
+   danger:true,
+   onConfirm:()=>{
+    snapshot.current.saving=false;clearOffsets();setFamily({...initialFamilyState,questions:[],bookmarks:[]});setSaveIntent(null);setJournalNotice('');setChoice({...defaultChoice});setSaving(false);setVisitOnlyApproved(false);setSearch('');setGlossarySearch(null);setClinicLetterOnly(false);setDirectoryQueries({});setLearning({...initialLearningState,completed:[],reviewerComments:[]});setRoute(r=>({...r,q:''}));setResetGeneration(n=>n+1);window.history.replaceState(routeHistoryState(route.view),'',href(route.view,route.id||undefined,route.audience)+window.location.hash);
+    try{localStorage.removeItem(STORAGE);setNotice('Your Journal and learning choices have been reset. Device saving is off.');}
+    catch{setNotice('Current information was reset. Saved information could not be erased; remove this site’s data in your browser settings.');}
+   },
+  });
+ };
  const sourceList=(ids:string[],compact=false)=><ul className={compact?'inline-sources':'source-list'}>{uniqueSourceIds(ids,sourcesById).map(id=>{const s=sourcesById.get(id);return s?<li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.publisher}: {s.title}<span className="external" aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a>{!compact&&<p className="muted">Accessed {checkedDate(s.accessed)}</p>}</li>:<li key={id}>Source record pending: {id}</li>;})}</ul>;
  const bookmarkIcon=<svg aria-hidden="true" width="17" height="19" viewBox="0 0 20 22" fill="none"><path d="M5 3h10a1 1 0 0 1 1 1v15l-6-4-6 4V4a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>;
  const articleCard=(a:Article,audience?:SiteRoute['audience'],stageCard=false,pathwayCard=false)=>{
@@ -340,8 +422,8 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
   if(next===family)return;
   if(changeFamily(next))setNotice(saving?'3 starter questions added to your Journal.':'3 starter questions added for this visit only.');
  };
- const copyList=async()=>{updatePathway(pathwayChoice);try{await navigator.clipboard.writeText('https://heartupclose.co.uk/start?'+readingQuery(pathwayChoice)+'#reading-list');setNotice('Reading list link copied. Includes your selected condition, stage and audience — no Journal notes.');}catch{setNotice('Copy the address from your browser to share this reading list (no Journal notes are included).');}};
- const choiceForm=()=><form className="choice-form pathway-filter-bar" onSubmit={e=>{e.preventDefault();if(!loaded)return;updatePathway(pathwayChoice);useContext(pathwayChoice);setChoice(c=>({...c,audience:pathwayChoice.audience}));}}><h2 className="sr-only">Your selections</h2><div className="pathway-controls-grid"><ContextFields conditions={conditions} choice={pathwayChoice} onChange={updatePathway} prefix=""/><fieldset><legend>Who is reading?</legend><div className="audience-options">{(['parents','children'] as const).map(a=><label key={a} className={pathwayChoice.audience===a?'is-selected':undefined}><input type="radio" name="audience" checked={pathwayChoice.audience===a} onChange={()=>updatePathway({...pathwayChoice,audience:a})}/> {a==='parents'?'Parent or carer':'With a child'}</label>)}</div></fieldset></div><div className="pathway-filter-footer"><button className="button secondary button-sm">Use this condition and stage across the site</button></div></form>;
+ const copyList=async()=>{updatePathway(pathwayChoice);const okMsg='Reading list link copied. Includes your selected condition, stage and audience — no Journal notes.',failMsg='Copy the address from your browser to share this reading list (no Journal notes are included).';try{await navigator.clipboard.writeText('https://heartupclose.co.uk/start?'+readingQuery(pathwayChoice)+'#reading-list');setNotice(prev=>prev===okMsg?okMsg+'\u00A0':okMsg);}catch{setNotice(prev=>prev===failMsg?failMsg+'\u00A0':failMsg);}};
+ const choiceForm=()=><form className="choice-form pathway-filter-bar" onSubmit={e=>{e.preventDefault();if(!loaded)return;updatePathway(pathwayChoice);useContext(pathwayChoice);setChoice(c=>({...c,audience:pathwayChoice.audience}));}}><h2 className="sr-only">Your selections</h2><div className="pathway-controls-grid"><ContextFields conditions={conditions} choice={pathwayChoice} onChange={updatePathway} prefix=""/><fieldset><legend>Who is reading?</legend><div className="audience-options">{(['parents','children'] as const).map(a=><label key={a} className={pathwayChoice.audience===a?'is-selected':undefined}><input type="radio" name="audience" checked={pathwayChoice.audience===a} onChange={()=>updatePathway({...pathwayChoice,audience:a})}/> {a==='parents'?'Parent or carer':'With a child'}</label>)}</div></fieldset></div><div className="pathway-filter-footer"><button type="submit" className="button secondary button-sm">Use this condition and stage across the site</button></div></form>;
  const contexts:Record<string,string>={start:startNavLabel,conditions:'Heart conditions',hospital:'Hospital & Care',life:'Everyday life',glossary:'Glossary',sources:'Sources & review',about:'About',support:'Family support',prepare:'Journal',bookmarks:'Saved guides',review:'Review',help:'When to get help',children:'For children'};
  const heading=(title:string,lead?:ReactNode,controls?:ReactNode)=><PageHeader title={title} lead={lead} home={link('home','Home')} section={contexts[route.view]&&<span aria-current="page">{contexts[route.view]}</span>} controls={controls}/>;
  const setGuideAudience=(child:boolean,view:'article'|'heart',id?:string)=>{
@@ -385,7 +467,7 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
   const shown=filtering?searchArticles(all,directorySearch):all;
   const filter=route.view!=='start'&&<HeaderFilter id="directory-filter" label={route.view==='conditions'?'Find a condition by name or abbreviation':'Find a guide'} placeholder={route.view==='conditions'?'Search conditions or terms':'Search guides'} value={directorySearch} onChange={setDirectorySearch} count={shown.length} singular={route.view==='conditions'?'condition':'guide'} plural={route.view==='conditions'?'conditions':'guides'}/>;
   const categoryPills=route.view==='conditions'&&<div className="condition-filter-pills" role="group" aria-label="Filter conditions by type">{conditionFilters.map(({label},index)=><button key={label} type="button" aria-pressed={index===conditionFilter} onClick={()=>setConditionFilter(index)}>{label}</button>)}</div>;
-  const empty=<div className="empty-state"><h2>No matching {route.view==='conditions'?'conditions':'guides'}</h2><p>Try a shorter word or another name for the {route.view==='conditions'?'condition':route.view==='hospital'?'test or procedure':'guide'}.</p><button className="button secondary" onClick={()=>{setDirectorySearch('');if(route.view==='conditions')setConditionFilter(0);}}>{conditionIds?'Clear filters':'Clear search'}</button></div>;
+  const empty=<div className="empty-state"><h2>No matching {route.view==='conditions'?'conditions':'guides'}</h2><p>Try a shorter word or another name for the {route.view==='conditions'?'condition':route.view==='hospital'?'test or procedure':'guide'}.</p><button type="button" className="button secondary" onClick={()=>{setDirectorySearch('');if(route.view==='conditions')setConditionFilter(0);}}>{conditionIds?'Clear filters':'Clear search'}</button></div>;
   const startersAdded=route.view==='start'&&addStarterQuestions(family)===family;
   const startHub=route.view==='start'?savedCondition:undefined;
   const startHelp=startHub?conditionHelp[startHub.id]:undefined;
@@ -435,8 +517,9 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
  else if(route.view==='article'&&currentArticle){const a=currentArticle;content=<ParentGuide key={a.id} childMode={route.audience==='children'} onChildModeChange={child=>setGuideAudience(child,'article',a.id)} journalCompanion={guideCompanion(a)} article={a} articles={articles} link={link} card={articleCard} sources={sourceList} savePrompt={prompt} savedQuestions={activeQuestions} savingQuestions={saving} questionsReady={loaded} bookmarked={family.bookmarks.includes(a.id)} onBookmark={()=>toggleBookmark(a.id)} onQuestion={addQuestion} onRemoveQuestion={removeQuestion} onSectionQuestion={(section,title)=>{const question=captureQuestion(a,section,title);saveQuestion(question,'',`section-${section}`);}} onTrack={section=>trackSection(a,section)}/>;}
  else if(route.view==='prepare'||route.view==='bookmarks'){
   const savedJournalGuides=family.bookmarks.map(id=>articles.find(a=>a.id===id)).filter((a):a is Article=>!!a);
+  const journalLoading=<p role="status">Opening your Journal…</p>;
   content=!loaded?<>{heading(route.view==='bookmarks'?'Saved guides':'Your Journal')}<p role="status">{route.view==='bookmarks'?'Opening your saved guides…':'Opening your Journal…'}</p></>:!saving&&!hasVisitItems?<>{heading(route.view==='bookmarks'?'Saved guides':'Your Journal',route.view==='bookmarks'?'Guides you want to return to.':'Keep your appointments, questions and answers together.')}
-  <section className="journal-gate-content"><div className="notebook-privacy"><h2>Only on this device</h2><p>{route.view==='bookmarks'?'Your saved guides stay in this browser. Nothing is shared with us or your care team, and there is no account or cloud upload.':'Nothing you write is shared with us or your care team. Your Journal is saved only in this browser. There is no account or cloud upload.'}</p></div><button className="button" onClick={()=>savingChange(true)}>{route.view==='bookmarks'?'Turn on device saving for guides':'Turn on device saving and open Journal'}</button><p className="notebook-gate-note">{route.view==='bookmarks'?'Use a personal device. Clearing browser data can erase your saved guides. Turning saving off removes the saved copy.':'Use a personal device. Clearing browser data can erase your notes. Turning saving off removes its saved copy.'}</p>{route.view==='prepare'&&unreadableSave&&<div className="saved-copy-recovery"><p>Your previous saved Journal could not be read. Keep a copy before replacing it.</p><button className="button secondary" onClick={()=>{const url=URL.createObjectURL(new Blob([unreadableSave],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='heart-up-close-recovered-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Download previous saved copy</button></div>}</section>{route.view==='prepare'&&<FamilyTools state={family} articles={articles} suggestions={[]} onChange={changeFamily} onRestore={enableSaving} backupOnly deviceSaving={false}/>}</>:<>{route.view==='prepare'?<FamilyTools key={resetGeneration} contextSummary={journalContext} home={link('home','Home')} savedGuides={<section className="journal-saved-guides" aria-labelledby="journal-guides-title"><div className="journal-section-head"><h2 id="journal-guides-title">Saved guides</h2>{savedJournalGuides.length>0&&<span className="journal-count-pill">{savedJournalGuides.length}</span>}</div>{savedJournalGuides.length?<ul className="journal-guide-list">{savedJournalGuides.map(a=><li key={a.id}>{link('article',a.title,a.id)}<button type="button" className="guide-save" aria-pressed="true" aria-label={`Remove ${a.title} from Journal`} onClick={()=>toggleBookmark(a.id)}>{bookmarkIcon}</button></li>)}</ul>:<p className="muted">Select the bookmark icon on a guide card to add it here.</p>}</section>} articles={articles} state={family} deviceSaving={saving} onRestore={enableSaving} onChange={changeFamily} onOpenContext={context=>{pendingContinuation.current={articleId:context.articleId,sectionId:context.sectionId};navigate('article',context.articleId);}} suggestions={[...new Set([...(articles.find(a=>a.id===(activeQuestions.at(-1)?.context?.articleId??choice.diagnosis))?.questions??[]),'What happens next, and who should we contact with questions?','Could you explain that again in simpler words?'])]}><section className="journal-settings" aria-label="Device saving"><div className="notebook-device-bar"><p><strong>{saveError?'Changes not saved':saving?'Saved on this device':'Kept for this visit only'}</strong><span>{saveError||(saving?'Your notes stay in this browser. Nothing is shared with us.':'These items will be lost if you refresh or close this page.')}</span></p><button className="text-button" onClick={()=>savingChange(!saving)}>{saving?'Turn off saving':'Turn on device saving'}</button></div></section><button className="text-button danger" onClick={reset}>Reset all Journal data</button></FamilyTools>:<>{heading('Saved guides','Guides you want to return to.')}<section className="bookmark-section">{family.bookmarks.length?<div className="article-grid">{family.bookmarks.map(id=>articles.find(a=>a.id===id)).filter((a):a is Article=>!!a).map(a=>articleCard(a))}</div>:<p>No saved guides yet. Select the bookmark icon on a guide card or use <strong>Save</strong> while reading. {link('conditions','Browse heart conditions')}.</p>}</section><section className="journal-settings" aria-label="Device saving"><div className="notebook-device-bar"><p><strong>{saveError?'Changes not saved':saving?'Saved on this device':'Kept for this visit only'}</strong><span>{saveError||(saving?'Your saved guides stay in this browser. Nothing is shared with us.':'These items will be lost if you refresh or close this page.')}</span></p><button className="text-button" onClick={()=>savingChange(!saving)}>{saving?'Turn off saving':'Turn on device saving'}</button></div></section></>}</>;
+  <section className="journal-gate-content"><div className="notebook-privacy"><h2>Only on this device</h2><p>{route.view==='bookmarks'?'Your saved guides stay in this browser. Nothing is shared with us or your care team, and there is no account or cloud upload.':'Nothing you write is shared with us or your care team. Your Journal is saved only in this browser. There is no account or cloud upload.'}</p></div><button type="button" className="button" onClick={()=>savingChange(true)}>{route.view==='bookmarks'?'Turn on device saving for guides':'Turn on device saving and open Journal'}</button><p className="notebook-gate-note">{route.view==='bookmarks'?'Use a personal device. Clearing browser data can erase your saved guides. Turning saving off removes the saved copy.':'Use a personal device. Clearing browser data can erase your notes. Turning saving off removes its saved copy.'}</p>{route.view==='prepare'&&unreadableSave&&<div className="saved-copy-recovery"><p>Your previous saved Journal could not be read. Keep a copy before replacing it.</p><button type="button" className="button secondary" onClick={()=>{const url=URL.createObjectURL(new Blob([unreadableSave],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='heart-up-close-recovered-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Download previous saved copy</button></div>}</section>{route.view==='prepare'&&<Suspense fallback={journalLoading}><FamilyTools state={family} articles={articles} suggestions={[]} onChange={changeFamily} onRestore={enableSaving} backupOnly deviceSaving={false}/></Suspense>}</>:<>{route.view==='prepare'?<Suspense fallback={journalLoading}><FamilyTools key={resetGeneration} contextSummary={journalContext} home={link('home','Home')} savedGuides={<section className="journal-saved-guides" aria-labelledby="journal-guides-title"><div className="journal-section-head"><h2 id="journal-guides-title">Saved guides</h2>{savedJournalGuides.length>0&&<span className="journal-count-pill">{savedJournalGuides.length}</span>}</div>{savedJournalGuides.length?<ul className="journal-guide-list">{savedJournalGuides.map(a=><li key={a.id}>{link('article',a.title,a.id)}<button type="button" className="guide-save" aria-pressed="true" aria-label={`Remove ${a.title} from Journal`} onClick={()=>toggleBookmark(a.id)}>{bookmarkIcon}</button></li>)}</ul>:<p className="muted">Select the bookmark icon on a guide card to add it here.</p>}</section>} articles={articles} state={family} deviceSaving={saving} onRestore={enableSaving} onChange={changeFamily} onOpenContext={context=>{pendingContinuation.current={articleId:context.articleId,sectionId:context.sectionId};navigate('article',context.articleId);}} suggestions={[...new Set([...(articles.find(a=>a.id===(activeQuestions.at(-1)?.context?.articleId??choice.diagnosis))?.questions??[]),'What happens next, and who should we contact with questions?','Could you explain that again in simpler words?'])]}><section className="journal-settings" aria-label="Device saving"><div className="notebook-device-bar"><p><strong>{saveError?'Changes not saved':saving?'Saved on this device':'Kept for this visit only'}</strong><span>{saveError||(saving?'Your notes stay in this browser. Nothing is shared with us.':'These items will be lost if you refresh or close this page.')}</span></p><button type="button" className="text-button" onClick={()=>savingChange(!saving)}>{saving?'Turn off saving':'Turn on device saving'}</button></div></section><button type="button" className="text-button danger" onClick={reset}>Reset all Journal data</button></FamilyTools></Suspense>:<>{heading('Saved guides','Guides you want to return to.')}<section className="bookmark-section">{family.bookmarks.length?<div className="article-grid">{family.bookmarks.map(id=>articles.find(a=>a.id===id)).filter((a):a is Article=>!!a).map(a=>articleCard(a))}</div>:<p>No saved guides yet. Select the bookmark icon on a guide card or use <strong>Save</strong> while reading. {link('conditions','Browse heart conditions')}.</p>}</section><section className="journal-settings" aria-label="Device saving"><div className="notebook-device-bar"><p><strong>{saveError?'Changes not saved':saving?'Saved on this device':'Kept for this visit only'}</strong><span>{saveError||(saving?'Your saved guides stay in this browser. Nothing is shared with us.':'These items will be lost if you refresh or close this page.')}</span></p><button type="button" className="text-button" onClick={()=>savingChange(!saving)}>{saving?'Turn off saving':'Turn on device saving'}</button></div></section></>}</>;
  }
 
  else if(route.view==='glossary'){
@@ -470,5 +553,7 @@ export default function Site({initialRoute={view:'home',id:'',q:''},allowIndexin
  else if(route.view==='about')content=<>{heading('About Heart Up Close','A UK educational prototype to help families understand congenital heart conditions and prepare their own questions.')}<div className="about-prose"><EditorialStandards hasReviewedGuide={hasReviewedGuide} sourcesLink={link('sources','Explore the source register',undefined,'quiet-link')}/>
   <section><h2>Clear about its limits</h2><p>This is an educational prototype, not medical advice. Do not use it to make decisions about a child’s treatment.</p><p>Every child’s heart and care are different. Your cardiac team is the right place for explanations about your child, their tests and what happens next.</p></section><section><h2>Scope and accessibility</h2><p><EditorialCopy text={'This first edition covers 14 selected congenital heart conditions and introductory family topics. It is not a complete catalogue. Linked sources and your team can help you explore further.'} limit={2}/></p><p>The accessibility target is WCAG 2.2 AA. The design supports keyboard use, clear labels, visible focus, readable contrast and reduced motion. This prototype has not had an independent accessibility audit or a full assistive-technology assessment, so conformance is not claimed.</p></section><section><h2>Privacy and your Journal</h2><p>We use cookie-free Cloudflare Web Analytics to see aggregate page visits and improve guides; no cookies, tracking profiles, or Journal notes are ever collected.</p><p>Journal notes stay in page memory until you refresh or close the page, or in this browser if you turn on device saving. They are never uploaded to our server, put in page URLs, or sent to a care team. There are no accounts or syncing between devices — open tabs in the same browser update together, and you can move your notes to another device by downloading and restoring a backup.</p><p>Downloaded backups may contain personal notes, so avoid identifying details and keep files private. Hosting providers process standard website requests. Using Find a place sends your location search to Photon (OpenStreetMap data) without any Journal notes; exporting to a calendar shares appointment details with the calendar you choose. External sites have their own privacy policies.</p>{link('prepare','Manage your Journal and device saving',undefined,'quiet-link')}</section></div></>;
  else content=<>{heading('We could not find that page','The address may have changed. Explore the guides or return to the beginning.')}<div className="button-row">{link('conditions','Browse heart conditions',undefined,'button')}{link('home','Back to home',undefined,'quiet-link')}</div></>;
- return <div className="site-shell"><a className="skip-link" href="#main-content" onClick={()=>mainRef.current?.focus()}>Skip to content</a><header className={`site-header ${searchOpen?'search-is-open':''}`}><div className="header-inner">{link('home',<><HeartMark/><BrandWordmark/></>,undefined,'brand')}<div className="header-navigation"><nav className="desktop-nav" aria-label="Main navigation" aria-hidden={searchOpen} inert={searchOpen}>{link('start',startNavLabel)}{link('conditions','Heart conditions')}{link('hospital','Hospital & Care')}{link('life','Everyday life')}{link('support','Family support')}</nav><NavSearch open={searchOpen} articles={articles} initialQuery={search} onClose={()=>setSearchOpen(false)} onArticle={id=>navigate('article',id)} onTerm={term=>navigate('glossary',glossaryId(term))} onHelp={()=>navigate('help')}/></div><div className="header-actions"><button className="search-trigger" aria-label="Search guides" aria-expanded={searchOpen} aria-controls="nav-search" onClick={()=>{setSearchOpen(!searchOpen);setMenu(false);}}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="m15 15 6 6" stroke="currentColor" strokeWidth="1.6"/></svg></button>{link('prepare',<><svg className="notebook-symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span className="notebook-label">Your Journal</span>{family.questions.length>0&&<span className="notebook-count">{family.questions.length}</span>}</>,undefined,'notebook-link')}<button className="menu-toggle" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} aria-controls="mobile-nav" onClick={()=>{setMenu(!menu);setSearchOpen(false);}}><span className="menu-label">{menu?'Close':'Menu'}</span> <span aria-hidden="true">{menu?'×':'≡'}</span></button></div></div>{menu&&<nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation">{link('start',startNavLabel)}{link('conditions','Heart conditions')}{link('hospital','Hospital & Care')}{link('life','Everyday life')}{link('children','For children')}{link('support','Family support')}{link('glossary','Glossary')}</nav>}</header>{searchOpen&&<div className="search-scrim" aria-hidden="true"/>}<main id="main-content" data-surface-key={`${route.view}:${route.id}:${childCopy?'child':'parent'}`} tabIndex={-1} ref={mainRef} className={route.view==='home'?'home-main':route.view==='start'?'page-main start-page':'page-main'}>{structuredData&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structuredData)}}/>}<EditorialCopyProvider route={route} child={childCopy} onFollow={(to,audience)=>navigate(to.view,to.id,undefined,audience,to.fragment)}>{content}</EditorialCopyProvider></main><div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{journalNotice===notice?'':journalNotice}</div><div className="global-notice" role="status" aria-live="polite" aria-atomic="true">{notice&&<><span>{notice}</span>{/Question added|Question saved|Question kept|starter questions|Guide saved|Guide kept|guides to your Journal|guides in your Journal/.test(notice)&&route.view!=='prepare'&&link('prepare','View Journal',undefined,'notice-link')}<button type="button" aria-label="Dismiss notification" onClick={()=>setNotice('')}>×</button></>}</div><footer className="site-footer"><div className="footer-top"><div>{link('home',<><HeartMark/><BrandWordmark/></>,undefined,'brand')}<p>Education for families living with congenital heart conditions.</p></div><div><h2>Keep exploring</h2>{link('heart','How the heart works')}{link('glossary','Words, explained')}{link('children','For children')}{link('support','Family support')}</div><div><h2>About this project</h2>{link('about','About & privacy')}{link('sources','Sources & review')}</div><div><h2>Your space</h2>{link('prepare','Your Journal')}{link('bookmarks','Saved guides')}</div></div><div className="footer-bottom" data-nosnippet=""><p>Educational prototype · {guide?.clinicalReview?.status==='reviewed'?'Review status is shown on each guide':'Independent clinical review pending'}</p><p>Not medical advice. In a life-threatening emergency, call 999.</p></div></footer></div>;
+ const primaryNavItems:[string,string][]=[['start',startNavLabel],['conditions','Heart conditions'],['hospital','Hospital & Care'],['life','Everyday life'],['children','For children'],['support','Family support'],['glossary','Glossary']];
+ const renderNavLinks=()=>primaryNavItems.map(([view,label])=><Fragment key={view}>{link(view,label)}</Fragment>);
+ return <div className="site-shell"><a className="skip-link" href="#main-content" onClick={()=>mainRef.current?.focus()}>Skip to content</a><header className={`site-header ${searchOpen?'search-is-open':''}`}><div className="header-inner">{link('home',<><HeartMark/><BrandWordmark/></>,undefined,'brand')}<div className="header-navigation"><nav className="desktop-nav" aria-label="Primary" inert={searchOpen}>{renderNavLinks()}</nav><NavSearch open={searchOpen} articles={articles} initialQuery={search} onClose={()=>setSearchOpen(false)} onArticle={id=>navigate('article',id)} onTerm={term=>navigate('glossary',glossaryId(term))} onHelp={()=>navigate('help')}/></div><div className="header-actions"><button type="button" className="search-trigger" aria-label="Search guides" aria-expanded={searchOpen} aria-controls="nav-search" onClick={()=>{setSearchOpen(!searchOpen);setMenu(false);}}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="m15 15 6 6" stroke="currentColor" strokeWidth="1.6"/></svg></button>{link('prepare',<><svg className="notebook-symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span className="notebook-label">Your Journal</span>{family.questions.length>0&&<span className="notebook-count">{family.questions.length}</span>}</>,undefined,'notebook-link')}<button type="button" className="menu-toggle" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} aria-controls="mobile-nav" onClick={()=>{setMenu(!menu);setSearchOpen(false);}}><span className="menu-label">{menu?'Close':'Menu'}</span> <span aria-hidden="true">{menu?'×':'≡'}</span></button></div></div>{menu&&<nav id="mobile-nav" className="mobile-nav" aria-label="Primary">{renderNavLinks()}</nav>}</header>{searchOpen&&<div className="search-scrim" aria-hidden="true"/>}<main id="main-content" data-surface-key={`${route.view}:${route.id}:${childCopy?'child':'parent'}`} tabIndex={-1} ref={mainRef} className={route.view==='home'?'home-main':route.view==='start'?'page-main start-page':'page-main'}>{structuredData&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structuredData)}}/>}<EditorialCopyProvider route={route} child={childCopy} onFollow={(to,audience)=>navigate(to.view,to.id,undefined,audience,to.fragment)}>{content}</EditorialCopyProvider></main><div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{journalNotice===notice?'':journalNotice}</div><div className="global-notice" role="status" aria-live="polite" aria-atomic="true">{notice&&<><span>{notice}</span>{/Question added|Question saved|Question kept|starter questions|Guide saved|Guide kept|guides to your Journal|guides in your Journal/.test(notice)&&route.view!=='prepare'&&link('prepare','View Journal',undefined,'notice-link')}<button type="button" aria-label="Dismiss notification" onClick={()=>setNotice('')}>×</button></>}</div><footer className="site-footer"><div className="footer-top"><div>{link('home',<><HeartMark lazy/><BrandWordmark/></>,undefined,'brand')}<p>Education for families living with congenital heart conditions.</p></div><div><h2>Keep exploring</h2>{link('heart','How the heart works')}{link('glossary','Words, explained')}{link('children','For children')}{link('support','Family support')}</div><div><h2>About this project</h2>{link('about','About & privacy')}{link('sources','Sources & review')}</div><div><h2>Your space</h2>{link('prepare','Your Journal')}{link('bookmarks','Saved guides')}</div></div><div className="footer-bottom" data-nosnippet=""><p>Educational prototype · {guide?.clinicalReview?.status==='reviewed'?'Review status is shown on each guide':'Independent clinical review pending'}</p><p>Not medical advice. In a life-threatening emergency, call 999.</p></div></footer><ConfirmDialog request={confirmRequest} onDismiss={()=>setConfirmRequest(null)}/></div>;
 }

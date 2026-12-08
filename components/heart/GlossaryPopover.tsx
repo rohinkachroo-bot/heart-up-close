@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useId,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
+import {useCallback,useEffect,useId,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 
 const hoverDelay=175;
 const openEvent='heart-glossary-open';
@@ -13,12 +13,12 @@ export default function GlossaryPopover({href,term,summary,children,onFollow}:{
  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const focusEntry=useRef(false),pinned=useRef(false);
  const [open,setOpen]=useState(false);
- const stopTimer=()=>clearTimeout(timer.current);
- const close=(restore=false)=>{
+ const stopTimer=useCallback(()=>clearTimeout(timer.current),[]);
+ const close=useCallback((restore=false)=>{
   stopTimer();pinned.current=false;focusEntry.current=false;
   if(restore)trigger.current?.focus({preventScroll:true});
   setOpen(false);
- };
+ },[stopTimer]);
  const show=(focus=false)=>{
   stopTimer();
   document.dispatchEvent(new CustomEvent(openEvent,{detail:id}));
@@ -29,12 +29,19 @@ export default function GlossaryPopover({href,term,summary,children,onFollow}:{
   }
   setOpen(true);
  };
- useEffect(()=>stopTimer,[]);
+ useEffect(()=>stopTimer,[stopTimer]);
  useLayoutEffect(()=>{
   if(!open)return;
   const anchor=trigger.current,box=panel.current;
   if(!anchor||!box)return;
+  const supportsAnchor=typeof CSS!=='undefined'&&typeof CSS.supports==='function'
+   &&CSS.supports('position-area','block-end')&&CSS.supports('anchor-name','--a');
+  if(supportsAnchor){
+   anchor.dataset.glossaryAnchor='open';
+   box.style.left='';box.style.top='';box.style.maxHeight='';
+  }
   box.showPopover?.();
+  let observer:IntersectionObserver|null=null;
   const position=()=>{
    const rect=anchor.getBoundingClientRect(),viewport=document.documentElement;
    const headerBottom=document.querySelector('.site-header')?.getBoundingClientRect().bottom??0;
@@ -50,7 +57,18 @@ export default function GlossaryPopover({href,term,summary,children,onFollow}:{
    box.style.left=`${Math.max(margin,Math.min(rect.left,rightLimit))}px`;
    box.style.top=`${Math.max(topLimit,Math.min(top,viewport.clientHeight-margin-height))}px`;
   };
-  position();
+  if(supportsAnchor){
+   if(typeof IntersectionObserver==='function'){
+    observer=new IntersectionObserver(entries=>{
+     if(entries.some(entry=>!entry.isIntersecting))close();
+    },{threshold:0});
+    observer.observe(anchor);
+   }
+  }else{
+   position();
+   window.addEventListener('resize',position);
+   window.addEventListener('scroll',position,true);
+  }
   if(focusEntry.current){focusEntry.current=false;fullLink.current?.focus({preventScroll:true});}
   const outside=(event:PointerEvent)=>{if(!wrapper.current?.contains(event.target as Node))close();};
   const escape=(event:KeyboardEvent)=>{
@@ -60,17 +78,19 @@ export default function GlossaryPopover({href,term,summary,children,onFollow}:{
   document.addEventListener('pointerdown',outside,true);
   document.addEventListener('keydown',escape);
   document.addEventListener(openEvent,another);
-  window.addEventListener('resize',position);
-  window.addEventListener('scroll',position,true);
   return ()=>{
    box.hidePopover?.();
+   if(supportsAnchor)delete anchor.dataset.glossaryAnchor;
+   observer?.disconnect();
    document.removeEventListener('pointerdown',outside,true);
    document.removeEventListener('keydown',escape);
    document.removeEventListener(openEvent,another);
-   window.removeEventListener('resize',position);
-   window.removeEventListener('scroll',position,true);
+   if(!supportsAnchor){
+    window.removeEventListener('resize',position);
+    window.removeEventListener('scroll',position,true);
+   }
   };
- },[id,open]);
+ },[close,id,open]);
  return <span ref={wrapper} className="editorial-glossary" onBlur={event=>{
   if(!event.currentTarget.contains(event.relatedTarget as Node|null))close();
  }} onPointerEnter={event=>{

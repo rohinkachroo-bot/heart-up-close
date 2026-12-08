@@ -205,7 +205,7 @@ try{
  const llmsPaths=[...llms.matchAll(/^- \[.+?\]\((https:\/\/heartupclose\.co\.uk[^)]+)\)/gm)].map(([,url])=>new URL(url).pathname);
  const hubPaths=['/start','/heart','/conditions','/hospital','/children','/life','/support','/when-to-get-help','/glossary','/sources','/about'];
  const conditionPaths=Object.keys(medicalTopics).filter(slug=>medicalTopics[slug]==='MedicalCondition').map(slug=>'/conditions/'+slug);
- assert.deepEqual([...llmsPaths].sort(),[...hubPaths,...conditionPaths].sort(),'all 25 requested llms.txt links');
+ assert.deepEqual(llmsPaths.toSorted(),[...hubPaths,...conditionPaths].sort(),'all 25 requested llms.txt links');
  console.log(`Verified headings, descriptions and structured data for ${termCount} glossary terms and the hub.`);
  console.log(`Pre-rendered and verified ${publicPaths.length} public routes; redirects, child mode, private routes and unknown paths passed.`);
 }finally{await worker.stop();}

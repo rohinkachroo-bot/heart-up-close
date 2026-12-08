@@ -13,15 +13,21 @@ export default function LocationField({id,value,onChange}:{id:string;value:strin
   const query=value.trim();
   if(query.length<3){setStatus('Type at least three characters to find a place.');input.current?.focus();return;}
   request.current?.abort();const controller=new AbortController();request.current=controller;
+  const signal=typeof AbortSignal!=='undefined'&&'any' in AbortSignal&&'timeout' in AbortSignal?AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]):controller.signal;
   setBusy(true);setOptions([]);setStatus('Finding places…');
   try{
    const params=new URLSearchParams({q:query,limit:'5',lang:'en',lat:'51.5',lon:'-0.12'});
-   const response=await fetch(`https://photon.komoot.io/api/?${params}`,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   const response=await fetch(`https://photon.komoot.io/api/?${params}`,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
    if(!response.ok)throw Error();
    const found=labels(await response.json());
    if(controller.signal.aborted)return;
    setOptions(found);setStatus(found.length?`${found.length} suggestions. Choose one or keep your own entry.`:'No suggestions. You can keep the address you typed.');
-  }catch{if(!controller.signal.aborted)setStatus('Suggestions unavailable. You can enter the location yourself.');}
+  }catch(error){
+   if(!controller.signal.aborted){
+    const timedOut=error instanceof DOMException&&error.name==='TimeoutError';
+    setStatus(timedOut?'Place search timed out. You can try again or enter the location yourself.':'Suggestions unavailable. You can enter the location yourself.');
+   }
+  }
   finally{if(!controller.signal.aborted)setBusy(false);}
  };
  return <div className="location-field">

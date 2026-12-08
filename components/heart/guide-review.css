@@ -1,4 +1,6 @@
+@layer components {
 .guide-review-badge{width:fit-content;max-width:100%;padding:.45rem .75rem;border:1px solid var(--line);border-radius:.5rem;background:#f2f7f5;color:var(--ink);font-size:.9rem;line-height:1.5}
 .guide-feedback{font-size:.9rem;color:var(--muted);margin:.75rem 0 1.5rem}
 .guide-feedback a{text-underline-offset:.16em}
 @media print{.guide-feedback{display:none}}
+}

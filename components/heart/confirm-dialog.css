@@ -1,0 +1,133 @@
+@layer components {
+/* Native <dialog> confirmation modal with top-layer transitions and scroll containment. */
+dialog.confirm-dialog {
+  max-inline-size: min(29rem, calc(100vw - 2rem));
+  inline-size: 100%;
+  padding: 0;
+  border: 1px solid var(--control-border, #688492);
+  border-radius: var(--radius-card, 12px);
+  background: var(--paper, #fff);
+  color: var(--ink, #16394a);
+  box-shadow: 0 20px 50px rgba(22, 57, 74, 0.22);
+}
+
+dialog.confirm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.confirm-dialog::backdrop {
+  background: rgba(22, 57, 74, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.confirm-dialog-form {
+  padding: var(--panel-space, 1.5rem);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.confirm-dialog-form h2 {
+  margin: 0;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink, #16394a);
+}
+
+.confirm-dialog-form p {
+  margin: 0;
+  font-size: 0.975rem;
+  line-height: 1.6;
+  color: var(--muted, #526a77);
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.confirm-dialog-actions .button.confirm-dialog-danger {
+  background: #9b3d1c;
+  border-color: #9b3d1c;
+  color: #fff;
+}
+
+.confirm-dialog-actions .button.confirm-dialog-danger:hover {
+  background: #7e2f14;
+  border-color: #7e2f14;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.confirm-dialog {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition:
+      opacity 180ms var(--ease-calm, ease),
+      transform 200ms var(--ease-calm, ease),
+      overlay 200ms,
+      display 200ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.confirm-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.confirm-dialog[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  dialog.confirm-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-calm, ease),
+      overlay 200ms,
+      display 200ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.confirm-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.confirm-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  .confirm-dialog-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .confirm-dialog-actions .button {
+    width: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  dialog.confirm-dialog {
+    border: 2px solid CanvasText;
+  }
+  .confirm-dialog-actions .button.confirm-dialog-danger {
+    border: 2px solid ButtonBorder;
+  }
+}
+
+@media print {
+  dialog.confirm-dialog {
+    display: none !important;
+  }
+}
+}

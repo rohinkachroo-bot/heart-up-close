@@ -1,3 +1,8 @@
+@keyframes surface-arrive{from{opacity:.75;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes surface-fade{from{opacity:.65}to{opacity:1}}
+@keyframes notice-arrive{from{opacity:.75;translate:0 6px}to{opacity:1;translate:0 0}}
+
+@layer motion {
 /* One quiet motion language. Layout, colour tokens and content stay in their own styles. */
 :root{
  --ease-calm:cubic-bezier(.22,1,.36,1);
@@ -7,23 +12,19 @@
  --motion-enter:360ms;
 }
 
-@keyframes surface-arrive{from{opacity:.75;translate:0 5px}to{opacity:1;translate:0 0}}
-@keyframes surface-fade{from{opacity:.65}to{opacity:1}}
-@keyframes notice-arrive{from{opacity:.75;translate:0 6px}to{opacity:1;translate:0 0}}
 
-/* Explicit properties keep focus outlines and content sizing immediate. */
+/* Explicit non-spatial colour/border feedback remains calm under reduced motion. */
 .button,.calendar-action,.priority-toggle,.suggested-question,
 .condition-journey-controls button,
 .diagram-switch button,.flow-motion-toggle,
 .feelings-options button,.check-options label,
 .search-trigger,.nav-search-close,.menu-toggle{
  transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,
-  color var(--motion-fast) ease,box-shadow var(--motion-control) var(--ease-calm),
-  transform var(--motion-control) var(--ease-calm),scale var(--motion-fast) var(--ease-calm);
+  color var(--motion-fast) ease,box-shadow var(--motion-control) var(--ease-calm);
 }
 .article-card,.journal-card,.home-journal{
  transition:border-color var(--motion-control) ease,background-color var(--motion-control) ease,
-  box-shadow 280ms var(--ease-calm),transform 280ms var(--ease-calm),scale var(--motion-fast) var(--ease-calm);
+  box-shadow 280ms var(--ease-calm);
 }
 .field input,.directory-search input,.nav-search input,
 .child-condition-selector select,.reviewer-selector select,.reviewer-field textarea,
@@ -41,7 +42,7 @@
 .desktop-nav a:after{
  content:'';position:absolute;inset:auto 0 8px;height:2px;border-radius:2px;background:currentColor;
  transform:scaleX(0);transform-origin:center;
- transition:transform var(--motion-control) var(--ease-calm),opacity var(--motion-fast) ease;
+ transition:opacity var(--motion-fast) ease;
  opacity:0;
 }
 .desktop-nav a[aria-current=page]:after,.desktop-nav a:hover:after,.desktop-nav a:focus-visible:after{opacity:1}
@@ -52,6 +53,28 @@
 @media(prefers-reduced-motion:no-preference){
  html{scroll-behavior:smooth}
  :where(main [id^="guide-"],main [id^="section-"],main .section-anchor){scroll-margin-top:1.5rem}
+ main#main-content{view-transition-name:page-content}
+ ::view-transition-old(page-content),
+ ::view-transition-new(page-content){
+  animation-duration:var(--motion-fade);
+  animation-timing-function:var(--ease-calm);
+ }
+ .button,.calendar-action,.priority-toggle,.suggested-question,
+ .condition-journey-controls button,
+ .diagram-switch button,.flow-motion-toggle,
+ .feelings-options button,.check-options label,
+ .search-trigger,.nav-search-close,.menu-toggle{
+  transition:background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,
+   color var(--motion-fast) ease,box-shadow var(--motion-control) var(--ease-calm),
+   transform var(--motion-control) var(--ease-calm),scale var(--motion-fast) var(--ease-calm);
+ }
+ .article-card,.journal-card,.home-journal{
+  transition:border-color var(--motion-control) ease,background-color var(--motion-control) ease,
+   box-shadow 280ms var(--ease-calm),transform 280ms var(--ease-calm),scale var(--motion-fast) var(--ease-calm);
+ }
+ .desktop-nav a:after{
+  transition:transform var(--motion-control) var(--ease-calm),opacity var(--motion-fast) ease;
+ }
 
  /* Search and navigation stay operable throughout their short opening motion. */
  .mobile-nav,.location-suggestions{
@@ -69,7 +92,8 @@
    opacity:.65;
    transition:block-size var(--motion-control) var(--ease-calm),
     opacity var(--motion-fade) var(--ease-calm),
-    content-visibility var(--motion-control) allow-discrete;
+    content-visibility var(--motion-control);
+   transition-behavior:allow-discrete;
   }
   details[open]::details-content{block-size:auto;opacity:1}
   details[open]>:not(summary){animation:none}
@@ -99,6 +123,14 @@
 
 }
 
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),
+ ::view-transition-old(*),
+ ::view-transition-new(*){
+  animation:none!important;
+ }
+}
+
 @media(hover:hover) and (pointer:fine){
  .desktop-nav a:hover:after,.desktop-nav a:focus-visible:after{transform:scaleX(1)}
  .button:not(:disabled):not([aria-disabled=true]):hover,.calendar-action:not(:disabled):not([aria-disabled=true]):hover{
@@ -119,7 +151,9 @@
  .calendar-action:hover>span[aria-hidden=true]{transform:translate(1px,-1px)}
  .journal-appointment-card:hover .journal-card-arrow,.journal-card:hover .journal-card-arrow,.home-journal:hover .home-journal-arrow{transform:translate(2px,-50%)}
 }
+}
 
+@layer utilities {
 /* Keep feedback legible and tap targets stable on touch devices. */
 @media print{
  *,*:before,*:after{animation:none!important;transition:none!important;translate:none!important;scale:none!important;scroll-behavior:auto!important}
@@ -138,3 +172,4 @@
 }
 
 .calendar-action{min-height:44px!important}
+}
