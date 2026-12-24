@@ -2,6 +2,7 @@ import {reviewDetails} from './clinical-review';
 import {brandHeartAsset} from './brand';
 import {guideFeedbackEmail} from './feedback';
 import {guideReferenceIds} from './flow-source-records';
+import {hospitalPhotos} from './hospital-photos';
 import {glossaryStructuredData,guideHub,pageDetails,siteName,siteOrigin} from './page-details';
 import {uniqueSourceIds} from './source-index';
 import type {SiteRoute} from './navigation';
@@ -10,6 +11,7 @@ import type {Article,Source} from './schema';
 const context='https://schema.org';
 const homeUrl=new URL('/',siteOrigin).href;
 const inLanguage='en-GB';
+const defaultSocialImage=new URL('/heart-up-close-social.png',siteOrigin).href;
 const organization={
  '@type':'Organization',
  '@id':homeUrl+'#organization',
@@ -19,6 +21,12 @@ const organization={
  description:'Plain English UK educational resource for families living with congenital heart conditions.',
  sameAs:['https://www.linkedin.com/in/rohin-kachroo-35a6089b/'],
  email:'mailto:'+guideFeedbackEmail,
+};
+const author={
+ '@type':'Person',
+ name:'Rohin Kachroo',
+ description:'Final-year medical student at Imperial College London',
+ sameAs:'https://www.linkedin.com/in/rohin-kachroo-35a6089b/',
 };
 const collections=new Set(['start','conditions','hospital','children','life','support','sources']);
 const medicalTests=new Set(['ecg','echo','cardiac-mri','cardiac-ct']);
@@ -37,7 +45,7 @@ export function pageStructuredData(route:SiteRoute,article:Article|undefined,sou
  if(!publicPage)return null;
 
  if(route.view==='home')return {'@context':context,'@graph':[
-  {'@type':'WebSite','@id':homeUrl+'#website',name:siteName,alternateName:['Heart Up Close UK','heartupclose.co.uk'],url:homeUrl,inLanguage,description,publisher:{'@id':organization['@id']}},
+  {'@type':'WebSite','@id':homeUrl+'#website',name:siteName,alternateName:['Heart Up Close UK','heartupclose.co.uk'],url:homeUrl,inLanguage,description,publisher:{'@id':organization['@id']},potentialAction:{'@type':'SearchAction',target:new URL('/search?q={search_term_string}',siteOrigin).href,'query-input':'required name=search_term_string'}},
   organization,
  ]};
 
@@ -48,8 +56,14 @@ export function pageStructuredData(route:SiteRoute,article:Article|undefined,sou
    return source?[source.url]:[];
   });
   const topic=article.category==='condition'?'MedicalCondition':medicalTests.has(article.id)?'MedicalTest':medicalProcedures.has(article.id)?'MedicalProcedure':undefined;
+  const photo=hospitalPhotos[article.id];
+  const image=photo?new URL('/hospital-photos/'+photo.asset+'.webp',siteOrigin).href:defaultSocialImage;
   return {'@context':context,'@graph':[
    {'@type':'MedicalWebPage',name,description,url,inLanguage,
+    mainEntityOfPage:{'@type':'WebPage','@id':url},
+    image,
+    author,
+    dateModified:article.checked,
     audience:{'@type':'PeopleAudience',audienceType:'Parents and families of children with congenital heart conditions'},
     publisher:{'@id':organization['@id']},
     ...(review?.reviewedDate?{lastReviewed:review.reviewedDate}:{}),

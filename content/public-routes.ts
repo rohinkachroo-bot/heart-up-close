@@ -19,9 +19,13 @@ export const publicPaths=[...publicRoutesByPath.keys()];
 export const sitemapRoutes=publicRoutes.filter(route=>!isDuplicateGlossary(route));
 export function publicMetadata(route:SiteRoute){return pageDetails(route,route.view==='article'?articlesById.get(route.id):undefined);}
 
+export const seoMetadataUpdated='2026-12-24';
+
 export function sitemapLastChecked(route:SiteRoute){
  const id=route.view==='heart'?'normal-circulation':route.view==='article'?route.id:undefined;
- return id?articlesById.get(id)?.checked:undefined;
+ const checked=id?articlesById.get(id)?.checked:undefined;
+ if(!checked)return undefined;
+ return checked>seoMetadataUpdated?checked:seoMetadataUpdated;
 }
 
 export function sitemapXml(buildDate=new Date().toISOString().slice(0,10)){

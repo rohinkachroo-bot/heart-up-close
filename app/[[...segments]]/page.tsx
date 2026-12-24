@@ -24,11 +24,11 @@ async function resolve({params}:Props){
 }
 export async function generateMetadata(props:Props):Promise<Metadata>{
  const {route,article}=await resolve(props);
- const {title,description,url,publicPage}=pageDetails(route,article);
+ const {title,description,canonicalUrl,publicPage}=pageDetails(route,article);
  return {
   // These URLs are absolute: resolving against metadataBase in Vinext strips the root slash.
-  title,description,alternates:{canonical:url},
-  openGraph:{title,description,url,siteName,locale:'en_GB',type:article?'article':'website',images:[{url:socialImage,width:1200,height:630,alt:'Heart Up Close — support for families living with congenital heart conditions'}]},
+  title,description,alternates:{canonical:canonicalUrl},
+  openGraph:{title,description,url:canonicalUrl,siteName,locale:'en_GB',type:article?'article':'website',images:[{url:socialImage,width:1200,height:630,alt:'Heart Up Close — support for families living with congenital heart conditions'}]},
   twitter:{card:'summary_large_image',title,description,images:[socialImage]},
   robots:pageRobots(route,publicPage,allowPublicIndexing()),
  };

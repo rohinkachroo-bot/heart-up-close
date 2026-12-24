@@ -127,14 +127,15 @@ try{
   if(path==='/start'){assert.equal(decode(title),'Getting started after a child’s heart diagnosis: UK parent guide | Heart Up Close');assert.ok(head.includes('rel="canonical" href="'+origin+'/start"'));}
   assert.ok(title&&!titles.has(title),path+' unique title: '+title);titles.add(title);
   assert.ok(description&&!descriptions.has(description),path+' unique description');descriptions.add(description);
+  const duplicate=path.startsWith('/glossary/')&&Object.hasOwn(primaryGlossaryGuides,path.slice('/glossary/'.length));
   const canonical=head.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-  assert.equal(canonical,origin+path,path+' exact canonical URL');
+  const expectedCanonical=duplicate?origin+routeHref('article',primaryGlossaryGuides[path.slice('/glossary/'.length)]):origin+path;
+  assert.equal(canonical,expectedCanonical,path+' exact canonical URL');
   assert.ok(html.includes('Independent clinical review pending')||html.includes('class="guide-review-badge"'),path+' review notice');
   assert.match(head,/<meta property="og:site_name" content="Heart Up Close"/,path);
   assert.match(html,/<div class="footer-bottom" data-nosnippet="">[\s\S]*?call 999\.<\/p><\/div>/,path);
-  const duplicate=path.startsWith('/glossary/')&&Object.hasOwn(primaryGlossaryGuides,path.slice('/glossary/'.length));
   const indexing=process.env.NEXT_PUBLIC_ALLOW_INDEXING!=='false';
-  const expectedRobots=!indexing?'noindex, nofollow':duplicate?'noindex, follow':'index, follow';
+  const expectedRobots=!indexing?'noindex, nofollow':'index, follow';
   assert.ok(head.includes(`<meta name="robots" content="${expectedRobots}"`),path+' indexing policy');
   const guideSeo=path.startsWith('/conditions/')&&guideSearchMetadata[path.slice('/conditions/'.length)];
   if(path==='/'||guideSeo){
@@ -204,8 +205,8 @@ try{
  assert.match(llms,/^# Heart Up Close\n\n> .*independent clinical review is pending, and the site is not medical advice\./);
  const llmsPaths=[...llms.matchAll(/^- \[.+?\]\((https:\/\/heartupclose\.co\.uk[^)]+)\)/gm)].map(([,url])=>new URL(url).pathname);
  const hubPaths=['/start','/heart','/conditions','/hospital','/children','/life','/support','/when-to-get-help','/glossary','/sources','/about'];
- const conditionPaths=Object.keys(medicalTopics).filter(slug=>medicalTopics[slug]==='MedicalCondition').map(slug=>'/conditions/'+slug);
- assert.deepEqual(llmsPaths.toSorted(),[...hubPaths,...conditionPaths].sort(),'all 25 requested llms.txt links');
+ const articlePaths=sitemapRoutes.filter(r=>r.view==='article').map(r=>routeHref(r.view,r.id));
+ assert.deepEqual(llmsPaths.toSorted(),[...hubPaths,...articlePaths].sort(),'all 48 hub and guide llms.txt links');
  console.log(`Verified headings, descriptions and structured data for ${termCount} glossary terms and the hub.`);
  console.log(`Pre-rendered and verified ${publicPaths.length} public routes; redirects, child mode, private routes and unknown paths passed.`);
 }finally{await worker.stop();}
