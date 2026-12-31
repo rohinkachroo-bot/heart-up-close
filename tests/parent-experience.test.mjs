@@ -59,9 +59,9 @@ test('all 38 guides render concise sections, stable anchors and source access',(
 });
 
 
-test('condition pages have one flow explanation and three distinct care sections',()=>{
+test('condition pages have one flow explanation and four distinct UK clinical care sections',()=>{
  assert.deepEqual(Object.keys(conditionDetails).sort(),conditions.map(a=>a.id).sort());
- for(const article of conditions){const groups=conditionPageGroups(article);assert.deepEqual(groups.map(g=>g.title),['Diagnosis and tests','Care and follow-up','Daily life']);assert.ok(groups.every(g=>g.sourceIds.length));assert.deepEqual(groups[2].paragraphs,article.sections.find(s=>s.id==='everyday').paragraphs);assert.ok(groups[1].paragraphs.includes(article.sections.find(s=>s.id==='management').paragraphs[0]));assert.ok(groups[1].paragraphs.includes(article.sections.find(s=>s.id==='variation').paragraphs[0]));}
+ for(const article of conditions){const groups=conditionPageGroups(article);assert.deepEqual(groups.map(g=>g.title),['How it is diagnosed in the UK','Symptoms and UK red flags','UK treatment and management','Long-term outlook and everyday life']);assert.ok(groups.every(g=>g.sourceIds.length&&g.blocks?.length));assert.deepEqual(groups[3].paragraphs,article.sections.find(s=>s.id==='everyday').paragraphs);assert.equal(article.questions.length,6,article.id);assert.ok(!guideMarkup(article).includes('**'),article.id+' raw markdown leaked');}
  assert.ok(conditionDetails.vsd.some(t=>t.includes('perimembranous')));assert.ok(conditionDetails.transposition.some(t=>t.includes('corrected TGA')));assert.ok(conditionDetails.tapvc.some(t=>t.includes('Partial connection')));
 });
 

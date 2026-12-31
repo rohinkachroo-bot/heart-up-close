@@ -1,6 +1,12 @@
 export type Stage = 'pregnancy' | 'new-diagnosis' | 'hospital' | 'home' | 'growing-up';
 export type Audience = 'parents' | 'children';
-export type Section = { id: string; title: string; paragraphs: string[]; bullets?: string[]; sourceIds: string[] };
+export type SectionBullet = { text: string; subItems?: string[] };
+export type SectionBlock =
+ | { type: 'subheading'; text: string }
+ | { type: 'paragraph'; text: string }
+ | { type: 'bullets'; items: SectionBullet[] }
+ | { type: 'steps'; items: string[] };
+export type Section = { id: string; title: string; paragraphs: string[]; bullets?: string[]; blocks?: SectionBlock[]; sourceIds: string[] };
 export type ClinicalReview = {
  status: 'pending' | 'reviewed';
  reviewerName?: string;

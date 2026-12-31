@@ -6,7 +6,7 @@ import UsualHeartWithChild from './UsualHeartWithChild';
 import type {FamilyState} from '../../content/learning-state';
 import {readingParagraphs} from '../../content/reading-layout';
 import {hasQuestion} from '../../content/notebook-actions';
-import type {Article, Section} from '../../content/schema';
+import type {Article, Section, SectionBlock} from '../../content/schema';
 import {guideReferenceIds} from '../../content/flow-source-records';
 import {GuideFeedback,GuideReviewBadge} from './GuideReview';
 import {pendingReviewNotice} from '../../content/clinical-review';
@@ -14,7 +14,7 @@ import {guideHub} from '../../content/page-details';
 import {essentials,nextGuides} from '../../content/parent-experience';
 import ConditionJourneyView from './ConditionJourneyView';
 import {HospitalSummary} from './FamilyGuideStartingPoints';
-import EditorialCopy from './EditorialCopy';
+import EditorialCopy,{renderRichEditorial} from './EditorialCopy';
 import {matchesEditorialCopy} from '../../content/editorial-links';
 import HospitalGuidePhoto from './HospitalGuidePhoto';
 import ChildHeartStory from './ChildHeartStory';
@@ -74,7 +74,22 @@ export default function ParentGuide({article:a,articles,link,card,sources,bookma
   };
   return {paragraphs:readingParagraphs(paragraphs).map(render),bullets:bullets.map(render)};
  };
- const section=(s:Section|ConditionPageGroup,hideTitle=false)=>{const copy=linkSectionCopy(s.paragraphs,s.bullets);const termGlyph=usual&&s.id==='normal-circulation-2'?'doors-walls':usual&&s.id==='normal-circulation-3'?'picture-together':undefined;return <section className={`article-section${a.category==='life'&&s.id===a.sections.at(-1)?.id?' life-practical-section':''}${termGlyph?' heart-term-card':''}`} id={`section-${s.id}`} key={s.id} onFocus={()=>onTrack(s.id)}>{!hideTitle&&(termGlyph?<div className="heart-term-head"><HeartTermGlyph kind={termGlyph}/><h3>{s.title}</h3></div>:<h3>{s.title}</h3>)}<div className="section-text">{a.category==='hospital'&&s.id===a.sections[0].id&&<HospitalGuidePhoto articleId={a.id}/>}{'anchorIds' in s&&s.anchorIds.map(id=><span key={id} id={`section-${id}`} className="section-anchor"/>)}{copy.paragraphs.map((p,i)=><p key={i}>{p}</p>)}{copy.bullets.length>0&&<ul>{copy.bullets.map((b,i)=><li key={i}>{b}</li>)}</ul>}</div></section>;};
+ const renderBlocks=(blocks:SectionBlock[])=>{
+  const seen=new Set<string>();
+  let remaining=6;
+  const render=(text:string)=>{
+   const {content,used}=renderRichEditorial(text,{route:copyRoute,seen,remaining});
+   remaining-=used;
+   return content;
+  };
+  return blocks.map((block,i)=>{
+   if(block.type==='subheading')return <h4 key={i} className="section-subheading">{block.text}</h4>;
+   if(block.type==='paragraph')return <p key={i}>{render(block.text)}</p>;
+   if(block.type==='steps')return <ol key={i} className="section-steps">{block.items.map((item,j)=><li key={j}>{render(item)}</li>)}</ol>;
+   return <ul key={i}>{block.items.map((item,j)=><li key={j}>{render(item.text)}{item.subItems&&item.subItems.length>0&&<ul className="section-sublist">{item.subItems.map((sub,k)=><li key={k}>{render(sub)}</li>)}</ul>}</li>)}</ul>;
+  });
+ };
+ const section=(s:Section|ConditionPageGroup,hideTitle=false)=>{const copy=s.blocks?null:linkSectionCopy(s.paragraphs,s.bullets);const termGlyph=usual&&s.id==='normal-circulation-2'?'doors-walls':usual&&s.id==='normal-circulation-3'?'picture-together':undefined;return <section className={`article-section${a.category==='life'&&s.id===a.sections.at(-1)?.id?' life-practical-section':''}${termGlyph?' heart-term-card':''}`} id={`section-${s.id}`} key={s.id} onFocus={()=>onTrack(s.id)}>{!hideTitle&&(termGlyph?<div className="heart-term-head"><HeartTermGlyph kind={termGlyph}/><h3>{s.title}</h3></div>:<h3>{s.title}</h3>)}<div className="section-text">{a.category==='hospital'&&s.id===a.sections[0].id&&<HospitalGuidePhoto articleId={a.id}/>}{'anchorIds' in s&&s.anchorIds.map(id=><span key={id} id={`section-${id}`} className="section-anchor"/>)}{s.blocks?renderBlocks(s.blocks):<>{copy!.paragraphs.map((p,i)=><p key={i}>{p}</p>)}{copy!.bullets.length>0&&<ul>{copy!.bullets.map((b,i)=><li key={i}>{b}</li>)}</ul>}</>}</div></section>;};
  return <article className={`article-page parent-guide${a.category==='life'?' life-guide':''}`} data-life-tone={a.category==='life'?lifeTone(a.id):undefined}>
   <PageHeader title={displayTitle} home={link('home','Home')} section={categoryView==='heart'?<span>{categoryLabel}</span>:link(categoryView,categoryLabel)} actions={actions} controls={controls}/>
   <div className="guide-header-body"><GuideReviewBadge review={a.clinicalReview}/>{savePrompt?.('article-bookmark')}
@@ -90,7 +105,7 @@ export default function ParentGuide({article:a,articles,link,card,sources,bookma
    <p>Every child is different. Your heart team can explain what applies to your child.</p>
   </section>}
   <HospitalSummary id={a.id} link={link}/>
-  {(condition||usual&&!childMode)&&<section id="guide-understand" className="guide-part">{usual&&<span id={`section-${a.sections[0].id}`} className="section-anchor"/>}<ConditionJourneyView articleId={usual?'usual':a.id}>{condition&&<details className="condition-written-summary" suppressHydrationWarning onToggle={event=>{if(event.currentTarget.open)onTrack('explanation');}}><summary><span className="flow-drawer-title"><svg className="flow-drawer-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Written summary</span><span className="flow-drawer-hint">Plain-text explanation</span></span><svg className="flow-drawer-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7.5 10 12.5 15 7.5"/></svg></summary><div className="flow-drawer-body condition-written-summary-body">{a.sections.filter(s=>s.id==='explanation'||s.id==='difference').map(s=><section key={s.id} id={`section-${s.id}`}><h3>{s.title}</h3>{linkSectionCopy(s.paragraphs).paragraphs.map((p,i)=><p key={i}>{p}</p>)}</section>)}</div></details>}</ConditionJourneyView>{details.length>0&&<aside className="condition-extra-details"><h3>Other details your team may mention</h3><ul>{details.map(text=><li key={text}><EditorialCopy text={text} route={copyRoute}/></li>)}</ul></aside>}</section>}
+  {(condition||usual&&!childMode)&&<section id="guide-understand" className="guide-part">{usual&&<span id={`section-${a.sections[0].id}`} className="section-anchor"/>}<ConditionJourneyView articleId={usual?'usual':a.id}>{condition&&<details className="condition-written-summary" suppressHydrationWarning onToggle={event=>{if(event.currentTarget.open)onTrack('explanation');}}><summary><span className="flow-drawer-title"><svg className="flow-drawer-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Written summary</span><span className="flow-drawer-hint">Plain-text explanation</span></span><svg className="flow-drawer-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7.5 10 12.5 15 7.5"/></svg></summary><div className="flow-drawer-body condition-written-summary-body">{a.sections.filter(s=>s.id==='explanation'||s.id==='difference').map(s=><section key={s.id} id={`section-${s.id}`}><h3>{s.title}</h3>{s.blocks?renderBlocks(s.blocks):linkSectionCopy(s.paragraphs).paragraphs.map((p,i)=><p key={i}>{p}</p>)}</section>)}</div></details>}</ConditionJourneyView>{details.length>0&&<aside className="condition-extra-details"><h3>Other details your team may mention</h3><ul>{details.map(text=><li key={text}><EditorialCopy text={text} route={copyRoute}/></li>)}</ul></aside>}</section>}
   {usual&&childMode?<UsualHeartWithChild/>:!condition&&!usual&&<section id="guide-understand" className="guide-part"><h2>{understand[0]?.title}</h2><div className="article-prose">{understand.map(s=>section(s,true))}</div></section>}
   {(!usual||!childMode)&&<section id="guide-next" className="guide-part">{(condition||usual)&&<h2>{condition?`${displayTitle}: symptoms, diagnosis and care`:'Heart terms and your child’s heart'}</h2>}<div className={usual?'article-prose heart-terms-grid':'article-prose'}>{next.map(s=>section(s))}</div></section>}
   <section id="guide-questions" className="guide-part article-questions"><h2>Questions to ask</h2><p>Save the questions you want to take to your next appointment. You can edit them in your Journal.</p><ul>{a.questions.map(q=><li key={q}><GuideQuestion question={q} saved={hasQuestion(savedQuestions,q)} saving={savingQuestions} ready={questionsReady} onAdd={()=>onQuestion(q,`guide-question-${q}`)} onRemove={onRemoveQuestion?()=>onRemoveQuestion(q):onToggleQuestion?()=>onToggleQuestion(q,`guide-question-${q}`):undefined} prompt={savePrompt?.(`guide-question-${q}`)}/></li>)}</ul>{link('prepare','Open your Journal',undefined,'quiet-link')}</section>

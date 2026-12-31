@@ -6,6 +6,25 @@
  text-underline-offset:.16em;
 }
 .editorial-link:hover{text-decoration-thickness:.12em}
+.section-subheading{
+ font-family:var(--serif,Georgia,serif);
+ font-size:1.12rem;
+ font-weight:600;
+ line-height:1.35;
+ color:var(--ink);
+ margin:1.35rem 0 .5rem;
+}
+.section-subheading:first-child{margin-top:.2rem}
+.section-sublist{
+ margin:.45rem 0 .25rem;
+ padding-inline-start:1.35rem;
+ list-style-type:circle;
+}
+.section-steps{
+ margin:.65rem 0 1rem;
+ padding-inline-start:1.4rem;
+}
+.section-steps li{margin:.5rem 0}
 @media print{
  a.editorial-link{color:inherit;text-decoration:none}
  a.editorial-link::after{content:none!important}
